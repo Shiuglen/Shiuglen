@@ -48,7 +48,7 @@
   <circle class="ping-ring" cx="24" cy="18" r="3" fill="none" stroke="#2DD4BF" stroke-width="1.2"/>
   <circle cx="24" cy="18" r="3" fill="#2DD4BF"/>
   <text x="37" y="22" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#F3F6FA">01 // HARDWARE LED DOT-MATRIX · 364-DAY SIGNAL</text>
-  <text x="878" y="22" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.2" fill="#6E7F99">SYNCED 2026-12-06 06:47 UTC</text>
+  <text x="878" y="22" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.2" fill="#6E7F99">SYNCED 2026-12-06 06:49 UTC</text>
 
   <!-- Vertical Rail separating Matrix/Spectrum from Right Telemetry Column -->
   <line x1="650" y1="36" x2="650" y2="296" stroke="#182235" stroke-width="1"/>
@@ -461,11 +461,11 @@
   <!-- Right Unified Telemetry Column (5 hairline-separated rows) -->
   <g>
     <text x="670" y="68" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">12M SIGNAL</text>
-    <text x="878" y="70" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#2DD4BF">143</text>
+    <text x="878" y="70" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#2DD4BF">144</text>
     <line x1="650" y1="88" x2="900" y2="88" stroke="#182235" stroke-width="1"/>
 
     <text x="670" y="120" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">PUBLIC COMMITS</text>
-    <text x="878" y="122" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="#F3F6FA">175+</text>
+    <text x="878" y="122" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="#F3F6FA">177+</text>
     <line x1="650" y1="140" x2="900" y2="140" stroke="#182235" stroke-width="1"/>
 
     <text x="670" y="172" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">PEAK BURST</text>
