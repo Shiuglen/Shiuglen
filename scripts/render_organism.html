@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 900px;
+    height: 330px;
+    overflow: hidden;
+    background: #0d1117;
+  }
+  canvas {
+    display: block;
+    width: 900px;
+    height: 330px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="900" height="330"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+const THEMES = {
+  dark: {
+    bg: "#0d1117",
+    ink: "#f0f6fc",
+    inkDim: "#c9d1d9",
+    muted: "#7d8590",
+    accent: "#2dd4bf",
+    accent2: "#38bdf8",
+    hot: "#ccfbf1",
+    ringBack: "rgba(56, 189, 248, 0.10)",
+    ringFront: "rgba(45, 212, 191, 0.34)",
+    wireStops: [
+      [19, 39, 58],
+      [21, 118, 120],
+      [45, 212, 191],
+      [126, 249, 232],
+    ],
+    aura0: "rgba(45, 212, 191, 0.14)",
+    aura1: "rgba(56, 189, 248, 0.05)",
+    aura2: "rgba(13, 17, 23, 0)",
+    glyphColor: "rgba(126, 249, 232,",
+    titleGlow: "rgba(45, 212, 191, 0.18)",
+  },
+  light: {
+    bg: "#ffffff",
+    ink: "#0f172a",
+    inkDim: "#334155",
+    muted: "#64748b",
+    accent: "#0f766e",
+    accent2: "#0369a1",
+    hot: "#0284c7",
+    ringBack: "rgba(15, 23, 42, 0.08)",
+    ringFront: "rgba(15, 118, 110, 0.32)",
+    wireStops: [
+      [203, 213, 225],
+      [78, 154, 146],
+      [15, 118, 110],
+      [3, 105, 161],
+    ],
+    aura0: "rgba(15, 118, 110, 0.11)",
+    aura1: "rgba(3, 105, 161, 0.04)",
+    aura2: "rgba(255, 255, 255, 0)",
+    glyphColor: "rgba(15, 118, 110,",
+    titleGlow: "rgba(15, 118, 110, 0.08)",
+  },
+};
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function sampleColor(stops, norm) {
+  const c = Math.max(0, Math.min(1, norm));
+  const scaled = c * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(scaled));
+  const frac = scaled - idx;
+  const r = Math.round(lerp(stops[idx][0], stops[idx + 1][0], frac));
+  const g = Math.round(lerp(stops[idx][1], stops[idx + 1][1], frac));
+  const b = Math.round(lerp(stops[idx][2], stops[idx + 1][2], frac));
+  return `rgb(${r},${g},${b})`;
+}
+
+function rot3(x, y, z, ax, ay, az) {
+  const cx = Math.cos(ax), sx = Math.sin(ax);
+  let y1 = y * cx - z * sx;
+  let z1 = y * sx + z * cx;
+  const cy = Math.cos(ay), sy = Math.sin(ay);
+  let x2 = x * cy + z1 * sy;
+  let z2 = -x * sy + z1 * cy;
+  const cz = Math.cos(az), sz = Math.sin(az);
+  let x3 = x2 * cz - y1 * sz;
+  let y3 = x2 * sz + y1 * cz;
+  return [x3, y3, z2];
+}
+
+function project(x, y, z, cx, cy, scale) {
+  const cam = 4.6;
+  const f = cam / (cam + z);
+  return [cx + x * scale * f, cy - y * scale * f, z, f];
+}
+
+// Deterministic 36 orbiting synaptic particles & micro-glyphs
+const GLYPHS = ["◈", "◇", "✦", "·", "⠁", "⠂", "⠄", "·", "·"];
+const PARTICLES = Array.from({ length: 36 }, (_, i) => {
+  const golden = i * 2.399963229728653;
+  return {
+    r: 1.18 + (i % 5) * 0.14,
+    phase: golden,
+    inclX: ((i % 7) - 3) * 0.28,
+    inclZ: ((i % 5) - 2) * 0.24,
+    dir: i % 2 === 0 ? 1 : -1,
+    glyph: GLYPHS[i % GLYPHS.length],
+    isGlyph: i % 3 === 0,
+  };
+});
+
+window.renderFrame = function renderFrame(frameIdx, totalFrames, mode) {
+  const t = THEMES[mode] || THEMES.dark;
+  const u = (frameIdx % totalFrames) / totalFrames; // 0..1 seamless loop
+  const theta = u * Math.PI * 2;
+
+  // Seamless GitHub canvas fill (ZERO boxes, ZERO borders)
+  ctx.fillStyle = t.bg;
+  ctx.fillRect(0, 0, 900, 330);
+
+  // Subtle ambient volumetric aura behind floating 3D core
+  const scX = 688;
+  const scY = 150;
+  const aura = ctx.createRadialGradient(scX, scY, 8, scX, scY, 146);
+  aura.addColorStop(0, t.aura0);
+  aura.addColorStop(0.55, t.aura1);
+  aura.addColorStop(1, t.aura2);
+  ctx.fillStyle = aura;
+  ctx.fillRect(scX - 155, scY - 155, 310, 310);
+
+  // =====================================================================
+  // RIGHT: TRUE 3D ROTATING HOLOGRAPHIC ORGANISM (Seamless 360° loop)
+  // =====================================================================
+  const scale = 80;
+  const ax = 0.48 + Math.sin(theta) * 0.14;
+  const ay = theta; // Full 360° seamless rotation
+  const az = -0.18 + Math.cos(theta) * 0.06;
+
+  const drawQueue = [];
+
+  // 1. Three inclined orbital geodesic rings
+  const ringConfigs = [
+    { r: 1.52, rx: 1.12, ry: theta * 0.5, rz: 0.35, steps: 72 },
+    { r: 1.38, rx: 0.55, ry: -theta, rz: -0.62, steps: 72 },
+    { r: 1.62, rx: 1.42, ry: theta, rz: 0.95, steps: 72 },
+  ];
+
+  for (const rc of ringConfigs) {
+    let prev = null;
+    for (let i = 0; i <= rc.steps; i++) {
+      const a = (i / rc.steps) * Math.PI * 2;
+      const px = rc.r * Math.cos(a);
+      const py = rc.r * Math.sin(a);
+      const pz = 0;
+      const [rx, ry, rz] = rot3(px, py, pz, rc.rx, rc.ry, rc.rz);
+      const p = project(rx, ry, rz, scX, scY, scale);
+      if (prev) {
+        const zAvg = (prev[2] + p[2]) * 0.5;
+        drawQueue.push({
+          kind: "ring",
+          z: zAvg,
+          x1: prev[0],
+          y1: prev[1],
+          x2: p[0],
+          y2: p[1],
+          front: zAvg < 0,
+        });
+      }
+      prev = p;
+    }
+  }
+
+  // 2. Neural Torus-Knot (p=3, q=5) — 240 segments for butter-smooth 3D curves
+  const knotN = 240;
+  const pK = 3, qK = 5;
+  const R = 0.88, rMin = 0.35;
+  const knotPts = [];
+  for (let i = 0; i < knotN; i++) {
+    const kU = (i / knotN) * Math.PI * 2;
+    const breathe = 1.0 + Math.sin(theta * 2 + kU * 3) * 0.03;
+    const kx = (R + rMin * Math.cos(qK * kU)) * Math.cos(pK * kU) * breathe;
+    const ky = (R + rMin * Math.cos(qK * kU)) * Math.sin(pK * kU) * breathe;
+    const kz = rMin * Math.sin(qK * kU) * breathe;
+    const [rx, ry, rz] = rot3(kx, ky, kz, ax, ay, az);
+    knotPts.push(project(rx, ry, rz, scX, scY, scale));
+  }
+
+  // Two optical pulses racing around the 3D knot
+  const pulseA = u;
+  const pulseB = (u + 0.5) % 1;
+
+  for (let i = 0; i < knotN; i++) {
+    const p1 = knotPts[i];
+    const p2 = knotPts[(i + 1) % knotN];
+    const zAvg = (p1[2] + p2[2]) * 0.5;
+    const normZ = 1 - (zAvg + 1.45) / 2.9; // 0=far back, 1=front
+
+    // Distance to racing energy packets along parametric loop
+    const segU = i / knotN;
+    const dA = Math.min(Math.abs(segU - pulseA), 1 - Math.abs(segU - pulseA));
+    const dB = Math.min(Math.abs(segU - pulseB), 1 - Math.abs(segU - pulseB));
+    const boost = Math.max(
+      Math.max(0, 1 - dA / 0.085),
+      Math.max(0, 1 - dB / 0.085)
+    );
+
+    drawQueue.push({
+      kind: "knot",
+      z: zAvg,
+      x1: p1[0],
+      y1: p1[1],
+      x2: p2[0],
+      y2: p2[1],
+      normZ: Math.min(1, normZ + boost * 0.45),
+      boost,
+    });
+  }
+
+  // 3. Orbiting 3D synaptic particles & Braille/diamond glyphs
+  for (const pt of PARTICLES) {
+    const a = pt.phase + theta * pt.dir;
+    const px = pt.r * Math.cos(a);
+    const py = pt.r * Math.sin(a) * 0.55;
+    const pz = pt.r * Math.sin(a) * 0.84;
+    const [rx, ry, rz] = rot3(px, py, pz, pt.inclX, theta * 0.5, pt.inclZ);
+    const pr = project(rx, ry, rz, scX, scY, scale);
+    drawQueue.push({
+      kind: "particle",
+      z: pr[2],
+      x: pr[0],
+      y: pr[1],
+      f: pr[3],
+      glyph: pt.glyph,
+      isGlyph: pt.isGlyph,
+    });
+  }
+
+  // Painter's depth sort (+Z far -> -Z near)
+  drawQueue.sort((a, b) => b.z - a.z);
+
+  ctx.lineCap = "round";
+  for (const item of drawQueue) {
+    if (item.kind === "ring") {
+      ctx.beginPath();
+      ctx.moveTo(item.x1, item.y1);
+      ctx.lineTo(item.x2, item.y2);
+      ctx.strokeStyle = item.front ? t.ringFront : t.ringBack;
+      ctx.lineWidth = item.front ? 1.05 : 0.65;
+      ctx.stroke();
+    } else if (item.kind === "knot") {
+      const col = sampleColor(t.wireStops, item.normZ);
+      const lw = 1.0 + item.normZ * 2.1 + item.boost * 1.4;
+      if (item.boost > 0.35 && mode === "dark") {
+        ctx.beginPath();
+        ctx.moveTo(item.x1, item.y1);
+        ctx.lineTo(item.x2, item.y2);
+        ctx.strokeStyle = `rgba(126, 249, 232, ${(item.boost * 0.25).toFixed(2)})`;
+        ctx.lineWidth = lw + 4.5;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(item.x1, item.y1);
+      ctx.lineTo(item.x2, item.y2);
+      ctx.strokeStyle = item.boost > 0.7 ? t.hot : col;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    } else if (item.kind === "particle") {
+      const alpha = Math.max(0.16, Math.min(0.95, 1 - (item.z + 1.8) / 3.4));
+      if (item.isGlyph) {
+        ctx.font = `${Math.round(9 + item.f * 2.5)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        ctx.fillStyle = `${t.glyphColor} ${alpha.toFixed(2)})`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.glyph, item.x, item.y);
+      } else {
+        ctx.beginPath();
+        ctx.arc(item.x, item.y, Math.max(1.0, item.f * 1.8), 0, Math.PI * 2);
+        ctx.fillStyle = `${t.glyphColor} ${alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+    }
+  }
+
+  // Subtle floating calibration readout underneath the 3D hologram
+  const azDeg = String(Math.round(u * 360) % 360).padStart(3, "0");
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillStyle = t.muted;
+  ctx.fillText(`AZ ${azDeg}°  ·  EL 28.4°  ·  ESME SYNAPSE CORE`, scX, 314);
+
+  // =====================================================================
+  // LEFT: BORDERLESS EDITORIAL IDENTITY (Floats directly on GitHub canvas)
+  // =====================================================================
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  // Pulsing live optical diode
+  const pingPhase = (u * 2) % 1;
+  const pingR = 3.5 + pingPhase * 6.5;
+  const pingOp = Math.max(0, (1 - pingPhase) * 0.75);
+  ctx.beginPath();
+  ctx.arc(20, 44, pingR, 0, Math.PI * 2);
+  ctx.strokeStyle = t.accent;
+  ctx.globalAlpha = pingOp;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.beginPath();
+  ctx.arc(20, 44, 3.5, 0, Math.PI * 2);
+  ctx.fillStyle = t.accent;
+  ctx.fill();
+
+  ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillStyle = t.accent;
+  ctx.fillText("SHIU // AI SYSTEMS ENGINEER", 34, 48);
+
+  // Monumental borderless name with subtle optical shimmer
+  const shimmerX = -80 + u * 560;
+  const nameGrad = ctx.createLinearGradient(shimmerX, 75, shimmerX + 180, 145);
+  nameGrad.addColorStop(0, t.ink);
+  nameGrad.addColorStop(0.5, mode === "dark" ? "#ffffff" : t.accent);
+  nameGrad.addColorStop(1, t.ink);
+
+  ctx.font = '800 58px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  ctx.fillStyle = nameGrad;
+  ctx.fillText("JIN SAKAI", 14, 122);
+
+  // Handle & Architect role
+  ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillStyle = t.accent2;
+  ctx.fillText("@Shiuglen", 16, 152);
+  ctx.fillStyle = t.muted;
+  ctx.fillText("  ·  COGNITIVE SYSTEMS ARCHITECT", 94, 152);
+
+  // Hairline editorial accent rule (only left column, zero box)
+  ctx.beginPath();
+  ctx.moveTo(16, 174);
+  ctx.lineTo(440, 174);
+  ctx.strokeStyle = mode === "dark" ? "rgba(45, 212, 191, 0.25)" : "rgba(15, 118, 110, 0.25)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Surgical 2-line manifesto
+  ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  ctx.fillStyle = t.inkDim;
+  ctx.fillText("Most people prompt models.", 16, 206);
+  ctx.fillStyle = t.ink;
+  ctx.fillText("I engineer the local mind & cryptographic judge they run inside.", 16, 230);
+
+  // Kinetic terminal prompt line with blinking cursor block
+  const cursorOn = Math.floor(u * 4) % 2 === 0;
+  ctx.font = '700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillStyle = t.accent;
+  ctx.fillText("❯", 16, 276);
+  ctx.fillStyle = t.ink;
+  ctx.fillText("shiuglen.github.io", 32, 276);
+  ctx.fillStyle = t.muted;
+  ctx.fillText("  // LIVE WEBGL2 LAB ↗", 174, 276);
+  if (cursorOn) {
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(354, 265, 7, 13);
+  }
+
+  // Micro-footer status (borderless)
+  ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  ctx.fillStyle = t.muted;
+  ctx.fillText("CREATOR OF ESME  ·  OPEN-CORE MIT  ·  26 FORMAL SPECS  ·  ED25519", 16, 314);
+};
+
+// Default preview render when opened directly
+window.renderFrame(0, 60, "dark");
+</script>
+</body>
+</html>

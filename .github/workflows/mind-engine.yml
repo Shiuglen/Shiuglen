@@ -1,0 +1,63 @@
+name: Living Mind Interactive Engine
+
+on:
+  issues:
+    types:
+      - opened
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: mind-engine
+  cancel-in-progress: false
+
+jobs:
+  mutate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Process imprint or topology mutation safely
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: python3 scripts/mind_mutate.py
+
+      - name: Regenerate constellation, commit, reply, and close issue
+        env:
+          GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
+          ISSUE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          HANDLED=$(python3 -c "import json; print('true' if json.load(open('/tmp/mind_result.json')).get('handled') else 'false')")
+          if [ "$HANDLED" != "true" ]; then
+            if [ -s /tmp/mind_comment.md ]; then
+              GH_TOKEN="$ISSUE_GH_TOKEN" gh issue comment "$ISSUE_NUMBER" --body-file /tmp/mind_comment.md
+            fi
+            echo "Issue ignored (not an imprint/mutate command)."
+            exit 0
+          fi
+
+          python3 scripts/generate_sovereign_art.py
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/mind_state.json assets/mind-constellation-dark.svg assets/mind-constellation-light.svg assets/kernel-fetch-dark.svg assets/kernel-fetch-light.svg README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(mind): imprint synapse from issue #${ISSUE_NUMBER}"
+            git push origin HEAD:main
+          fi
+
+          GH_TOKEN="$ISSUE_GH_TOKEN" gh issue comment "$ISSUE_NUMBER" --body-file /tmp/mind_comment.md
+          GH_TOKEN="$ISSUE_GH_TOKEN" gh issue close "$ISSUE_NUMBER" --reason completed

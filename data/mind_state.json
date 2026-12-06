@@ -1,0 +1,15 @@
+{
+  "generation": 1,
+  "topology": "ORBITAL",
+  "core_nodes": [
+    { "label": "ESME .MIND", "layer": "MEMORY" },
+    { "label": "26 SPECS", "layer": "HARNESS" },
+    { "label": "PRUEBA 0", "layer": "GATE" },
+    { "label": "ED25519", "layer": "CRYPTO" },
+    { "label": "160ms RECALL", "layer": "MEMORY" },
+    { "label": "WEBGL2 LAB", "layer": "OPTICS" },
+    { "label": "DENY-ALL HOST", "layer": "CRYPTO" },
+    { "label": "ZERO SLOP", "layer": "OPTICS" }
+  ],
+  "imprints": []
+}
