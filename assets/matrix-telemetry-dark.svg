@@ -416,7 +416,7 @@
     <rect x="598.0" y="101.6" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
     <rect x="598.0" y="113.0" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
     <rect x="598.0" y="124.4" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
-    <rect x="609.4" y="56.0" width="8.4" height="8.4" rx="1" fill="#187A77"/>
+    <rect x="609.4" y="56.0" width="8.4" height="8.4" rx="1" fill="#2DD4BF"/>
     <rect x="609.4" y="67.4" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
     <rect x="609.4" y="78.8" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
     <rect x="609.4" y="90.2" width="8.4" height="8.4" rx="1" fill="#0F1727"/>
@@ -461,11 +461,11 @@
   <!-- Right Unified Telemetry Column (5 hairline-separated rows) -->
   <g>
     <text x="670" y="68" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">12M SIGNAL</text>
-    <text x="878" y="70" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#2DD4BF">142</text>
+    <text x="878" y="70" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#2DD4BF">143</text>
     <line x1="650" y1="88" x2="900" y2="88" stroke="#182235" stroke-width="1"/>
 
     <text x="670" y="120" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">PUBLIC COMMITS</text>
-    <text x="878" y="122" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="#F3F6FA">174+</text>
+    <text x="878" y="122" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="#F3F6FA">175+</text>
     <line x1="650" y1="140" x2="900" y2="140" stroke="#182235" stroke-width="1"/>
 
     <text x="670" y="172" class="mono" font-size="9.5" letter-spacing="1.3" fill="#6E7F99">PEAK BURST</text>
