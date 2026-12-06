@@ -15,7 +15,7 @@
       "license": "MIT",
       "stack": ["TypeScript", "Node.js", "ESM", "Zod", "YAML"],
       "metrics": {
-        "formal_specs": 26,
+        "formal_specs": 24,
         "architecture_docs": 20,
         "local_recall_ms": "160-290"
       },
@@ -39,7 +39,7 @@
       "role": "Interactive WebGL2 AI Systems Lab",
       "capabilities": [
         "Raw WebGL2 GLSL optical interference field",
-        "Live 26-spec YAML explorer backed by esme-platform",
+        "Live 24-spec YAML explorer backed by esme-platform",
         "Batched Path2D 52x7 hardware LED matrix",
         "Client-side Web Crypto ECDSA P-256 + SHA-256 verification gate",
         "Interactive kernel console with live CPU benchmarks"

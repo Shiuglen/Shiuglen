@@ -16,7 +16,7 @@ My work engineers the opposite: sovereign local-first cognitive runtimes where m
 
 ## Core Engineering Domains
 1. **Local-First Cognitive Memory & Runtimes** — Sub-300 ms local memory recall (`160–290 ms`), portable `.mind+zip` state formats, zero-cloud inference boundaries, and encrypted sync contracts.
-2. **Multi-Agent Harnesses & Verification Gates** — Model-neutral agent orchestration, explicit contracts across process boundaries (`26` formal specifications), and independent benchmark-driven verification (`Prueba 0`).
+2. **Multi-Agent Harnesses & Verification Gates** — Model-neutral agent orchestration, explicit contracts across process boundaries (`24` formal YAML specifications), and independent benchmark-driven verification (`Prueba 0`).
 3. **Cryptographic Tooling & Signed Ecosystems** — Ed25519-signed registries, deny-all extension host isolation, explicit capability gates, and zero-server client proof tools.
 4. **Optical-Grade Interfaces & Design Systems** — Raw WebGL2 GLSL shaders, 60fps batched Canvas 2D LED matrices, and strict elimination of generic SaaS template slop.
 
@@ -24,7 +24,7 @@ My work engineers the opposite: sovereign local-first cognitive runtimes where m
 
 ### 1. esme-platform (MIT Open Core)
 - URL: https://github.com/Shiuglen/esme-platform
-- Scale: `167+` commits · `2.18 MB` TypeScript · `26` formal YAML/MD specs in `estandar/` · `20` architecture docs in `docs/`
+- Scale: `167+` commits · `2.18 MB` TypeScript · `24` formal `.spec.yaml` contracts in `estandar/` · `20` architecture docs in `docs/`
 - Key Verification Pointers:
   - Architecture decisions: https://github.com/Shiuglen/esme-platform/blob/main/docs/ARQUITECTURA.md
   - Brain boundary contract: https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml
@@ -35,7 +35,7 @@ My work engineers the opposite: sovereign local-first cognitive runtimes where m
 ### 2. shiuglen.github.io (Interactive WebGL2 Engineering Lab)
 - URL: https://shiuglen.github.io
 - Source: https://github.com/Shiuglen/shiuglen.github.io
-- Capabilities: Raw WebGL2 GLSL interference field, live 26-spec YAML inspector, 52x7 hardware LED matrix, live browser ECDSA P-256 + SHA-256 verification gate, and interactive kernel console (`⌘K`).
+- Capabilities: Raw WebGL2 GLSL interference field, live 24-spec YAML inspector, 52x7 hardware LED matrix, live browser ECDSA P-256 + SHA-256 verification gate, and interactive kernel console (`⌘K`).
 
 ### 3. plagatox-ui (Measured Dark Design System)
 - URL: https://github.com/Shiuglen/plagatox-ui

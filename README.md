@@ -67,7 +67,7 @@
 
 | Subsystem | Public Proof | What It Proves |
 | :--- | :--- | :--- |
-| **Interactive WebGL2 Lab** | [`shiuglen.github.io`](https://shiuglen.github.io) | Raw WebGL2 GLSL field, live 26-spec YAML inspector, 60fps LED wall &amp; client-side ECDSA P-256 gate |
+| **Interactive WebGL2 Lab** | [`shiuglen.github.io`](https://shiuglen.github.io) | Raw WebGL2 GLSL field, live 24-spec YAML inspector, 60fps LED wall &amp; client-side ECDSA P-256 gate |
 | **Process Boundary** | [`cerebro-frontera.spec.yaml`](https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml) | Hard isolation contract between Python cognitive engine and TypeScript runtime |
 | **Portable Local Memory** | [`mind-format.spec.yaml`](https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml) | Canonical `.mind+zip` memory format with Ed25519 `cognition.sig` |
 | **Benchmark Gate** | [`PRUEBA-0.md`](https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md) | Empirical gate rejecting cognitive changes that do not beat the baseline |

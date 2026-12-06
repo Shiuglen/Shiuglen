@@ -161,12 +161,13 @@ def fetch_telemetry(token: str) -> dict:
                 if (edge.get("node") or {}).get("name") == "TypeScript":
                     ts_bytes = int(edge.get("size", ts_bytes))
 
-    spec_count = 26
+    spec_count = 24
     doc_count = 20
     try:
         items = http_json(f"{REST_API}/repos/{USERNAME}/esme-platform/contents/estandar", token)
         if isinstance(items, list) and items:
-            spec_count = len(items)
+            n = sum(1 for i in items if str(i.get("name", "")).endswith(".spec.yaml"))
+            spec_count = n or spec_count
     except RuntimeError:
         pass
     try:
