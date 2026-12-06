@@ -1,0 +1,61 @@
+name: Falsification Gauntlet Oracle
+
+on:
+  issues:
+    types:
+      - opened
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: falsification-gauntlet
+  cancel-in-progress: false
+
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic contract oracle safely
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: python3 scripts/verify_challenge.py
+
+      - name: Update ledger, post SHA-256 receipt, and close issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          HANDLED=$(python3 -c "import json; print('true' if json.load(open('/tmp/gauntlet_result.json')).get('handled') else 'false')")
+          UPDATED=$(python3 -c "import json; print('true' if json.load(open('/tmp/gauntlet_result.json')).get('ledger_updated') else 'false')")
+          if [ "$HANDLED" != "true" ]; then
+            echo "Issue is not a gauntlet diagnosis — left untouched."
+            exit 0
+          fi
+
+          if [ "$UPDATED" = "true" ]; then
+            python3 scripts/sync_spec_sheet.py
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/gauntlet_ledger.json README.md
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(gauntlet): record verified diagnosis from issue #${ISSUE_NUMBER}"
+              git push origin HEAD:main
+            fi
+          fi
+
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/gauntlet_comment.md
+          gh issue close "$ISSUE_NUMBER" --reason completed

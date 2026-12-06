@@ -1,55 +1,49 @@
 {
   "schema_version": "1.0",
   "identity": {
-    "name": "Jin Sakai",
+    "name": "Shiuglen",
     "handle": "@Shiuglen",
-    "role": "AI Systems Engineer · Cognitive Systems Architect",
+    "role": "AI Systems & Cognitive Harnesses",
     "github": "https://github.com/Shiuglen",
-    "interactive_lab": "https://shiuglen.github.io"
+    "workbench": "https://shiuglen.github.io"
   },
-  "thesis": "Intelligence rented from someone else's cloud, with no persistent memory and no independent verification, is a toy. Sovereign AI requires local-first memory, model-neutral harnesses, cryptographic verification gates, and uncompromising interface engineering.",
-  "flagship_repositories": [
+  "principle": "Between two languages, only what is written survives. Every boundary is a contract; every unmeasured claim is null, never 0.",
+  "public_repositories": [
     {
       "name": "esme-platform",
       "url": "https://github.com/Shiuglen/esme-platform",
       "license": "MIT",
-      "stack": ["TypeScript", "Node.js", "ESM", "Zod", "YAML"],
-      "metrics": {
-        "formal_specs": 24,
-        "architecture_docs": 20,
-        "local_recall_ms": "160-290"
-      },
-      "key_specs": [
-        "https://github.com/Shiuglen/esme-platform/blob/main/docs/ARQUITECTURA.md",
+      "latest_tag": "v0.2.0",
+      "formal_specs_yaml": 24,
+      "architecture_docs": 20,
+      "ci_platforms": ["ubuntu-latest", "macos-latest", "windows-latest"],
+      "key_contracts": [
         "https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml",
+        "https://github.com/Shiuglen/esme-platform/blob/main/estandar/module-manifest.spec.yaml",
         "https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml",
+        "https://github.com/Shiuglen/esme-platform/blob/main/estandar/arena.spec.yaml",
         "https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md",
         "https://github.com/Shiuglen/esme-platform/blob/main/docs/TIENDA.md"
       ]
     },
     {
-      "name": "plagatox-ui",
-      "url": "https://github.com/Shiuglen/plagatox-ui",
-      "role": "Measured Dark Design System",
-      "description": "Three dark-mode product palettes engineered and measured against generic SaaS UI templates."
-    },
-    {
       "name": "shiuglen.github.io",
       "url": "https://shiuglen.github.io",
-      "role": "Interactive WebGL2 AI Systems Lab",
-      "capabilities": [
-        "Raw WebGL2 GLSL optical interference field",
-        "Live 24-spec YAML explorer backed by esme-platform",
-        "Batched Path2D 52x7 hardware LED matrix",
+      "role": "Orthogonal Spec Workbench (0% idle GPU)",
+      "instruments": [
+        "2D Exploded Spec Sheet with Hold-to-Peek live YAML X-ray",
+        "Client-side 15-second Blind-Tasting Mini-Arena",
         "Client-side Web Crypto ECDSA P-256 + SHA-256 verification gate",
-        "Interactive kernel console with live CPU benchmarks"
+        "Live GitHub Actions CI receipt monitor (null when unavailable)"
       ]
+    },
+    {
+      "name": "plagatox-ui",
+      "url": "https://github.com/Shiuglen/plagatox-ui",
+      "license": "MIT",
+      "demo": "https://shiuglen.github.io/plagatox-ui/",
+      "role": "Dark design system with measured contrast"
     }
-  ],
-  "axioms": [
-    "MEASURED OR REJECTED — If a change does not beat the benchmark, it does not ship.",
-    "LOCAL-FIRST SOVEREIGNTY — Memory belongs on the user's machine (.mind), not rented clouds.",
-    "CRAFT WITHOUT CEILINGS — Zero wrappers, zero template slop, zero borrowed limits."
   ],
   "endpoints": {
     "llms_txt": "https://raw.githubusercontent.com/Shiuglen/Shiuglen/main/llms.txt",

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Shiuglen Optical Calibration Mark">
+  <rect width="512" height="512" fill="#111214"/>
+  <!-- Outer precision hairline ring -->
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#2A2D34" stroke-width="2"/>
+  <circle cx="256" cy="256" r="154" fill="none" stroke="#E6EDF3" stroke-width="2.5" stroke-dasharray="180 60 120 60"/>
+  <circle cx="256" cy="256" r="92" fill="none" stroke="#4B5260" stroke-width="2"/>
+
+  <!-- Orthogonal calibration crosshairs -->
+  <line x1="256" y1="36" x2="256" y2="112" stroke="#E6EDF3" stroke-width="2.5"/>
+  <line x1="256" y1="400" x2="256" y2="476" stroke="#E6EDF3" stroke-width="2.5"/>
+  <line x1="36" y1="256" x2="112" y2="256" stroke="#E6EDF3" stroke-width="2.5"/>
+  <line x1="400" y1="256" x2="476" y2="256" stroke="#E6EDF3" stroke-width="2.5"/>
+
+  <!-- Degree ticks (45 deg diagonals) -->
+  <line x1="112" y1="112" x2="132" y2="132" stroke="#6E7681" stroke-width="2"/>
+  <line x1="400" y1="112" x2="380" y2="132" stroke="#6E7681" stroke-width="2"/>
+  <line x1="112" y1="400" x2="132" y2="380" stroke="#6E7681" stroke-width="2"/>
+  <line x1="400" y1="400" x2="380" y2="380" stroke="#6E7681" stroke-width="2"/>
+
+  <!-- Center precision aperture & single signal-orange focal datum -->
+  <rect x="218" y="218" width="76" height="76" fill="none" stroke="#E6EDF3" stroke-width="2.5"/>
+  <circle cx="256" cy="256" r="14" fill="#F97316"/>
+</svg>

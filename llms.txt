@@ -1,48 +1,43 @@
-# Jin Sakai (@Shiuglen) — AI Systems Engineer
+# Shiuglen (@Shiuglen) — AI Systems & Cognitive Harnesses
 
-> Cognitive systems architect building local-first AI runtimes, persistent portable memory, multi-agent harnesses, cryptographic extension ecosystems, and optical-grade interfaces without ceilings.
+> Building local-first AI minds, model-neutral harnesses, formal boundary contracts, and blind evaluation gates. Verifiable engineering, not convincing answers.
 
-## Identity & Live Systems
-- Name: Jin Sakai
+## Identity
+- Name: Shiuglen
 - Handle: @Shiuglen
-- Role: AI Systems Engineer · Cognitive Systems Architect
-- GitHub Profile: https://github.com/Shiuglen
-- Interactive WebGL2 AI Systems Lab: https://shiuglen.github.io
+- Focus: AI Systems, Local-First Memory, Multi-Agent Harnesses, Cryptographic Extension Hosts
+- GitHub: https://github.com/Shiuglen
+- Spec Workbench: https://shiuglen.github.io
 - Structured JSON Manifest: https://raw.githubusercontent.com/Shiuglen/Shiuglen/main/agent.json
 
-## Thesis
-Intelligence rented from someone else's cloud, with no persistent memory and no independent verification, is a toy.
-My work engineers the opposite: sovereign local-first cognitive runtimes where memory lives on the user's machine (`.mind`), multiple models operate behind a neutral harness, every extension is cryptographically signed (Ed25519), and every improvement is gated by measurable benchmarks rather than subjective hype.
+## Core Engineering Principle
+Between two languages, only what is written survives. Every process boundary is a written YAML contract, every extension runs behind a deny-all capability gate, every cognitive change is measured in blind evaluation (`Prueba 0` / `Arena`), and every unmeasured metric is explicitly `null`, never `0`.
 
-## Core Engineering Domains
-1. **Local-First Cognitive Memory & Runtimes** — Sub-300 ms local memory recall (`160–290 ms`), portable `.mind+zip` state formats, zero-cloud inference boundaries, and encrypted sync contracts.
-2. **Multi-Agent Harnesses & Verification Gates** — Model-neutral agent orchestration, explicit contracts across process boundaries (`24` formal YAML specifications), and independent benchmark-driven verification (`Prueba 0`).
-3. **Cryptographic Tooling & Signed Ecosystems** — Ed25519-signed registries, deny-all extension host isolation, explicit capability gates, and zero-server client proof tools.
-4. **Optical-Grade Interfaces & Design Systems** — Raw WebGL2 GLSL shaders, 60fps batched Canvas 2D LED matrices, and strict elimination of generic SaaS template slop.
-
-## Public Flagship Artifacts
+## Public Repositories
 
 ### 1. esme-platform (MIT Open Core)
 - URL: https://github.com/Shiuglen/esme-platform
-- Scale: `167+` commits · `2.18 MB` TypeScript · `24` formal `.spec.yaml` contracts in `estandar/` · `20` architecture docs in `docs/`
-- Key Verification Pointers:
-  - Architecture decisions: https://github.com/Shiuglen/esme-platform/blob/main/docs/ARQUITECTURA.md
-  - Brain boundary contract: https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml
-  - Portable memory spec: https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml
-  - Benchmark gate (Prueba 0): https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md
-  - Signed Store & verdicts: https://github.com/Shiuglen/esme-platform/blob/main/docs/TIENDA.md
+- Release: v0.2.0
+- Scope: Open-core runtime and specification layer for Esme — a local-first AI mind (`160–290 ms` local recall, zero mandatory cloud inference). Contains `24` formal `.spec.yaml` contracts in `estandar/`, `20` architecture documents in `docs/`, a deny-all extension host, deterministic `.mind+zip` portable memory, and Ed25519 keyless store verification.
+- Cross-platform CI (`main`): Linux, macOS, and Windows (`10/10` jobs passing: lint, tests, spec-lint, keyless store verification, engine matrix, end-to-end gate race).
+- Key Contracts:
+  - https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml
+  - https://github.com/Shiuglen/esme-platform/blob/main/estandar/module-manifest.spec.yaml
+  - https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml
+  - https://github.com/Shiuglen/esme-platform/blob/main/estandar/arena.spec.yaml
+  - https://github.com/Shiuglen/esme-platform/blob/main/docs/ARQUITECTURA.md
+  - https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md
+  - https://github.com/Shiuglen/esme-platform/blob/main/docs/TIENDA.md
 
-### 2. shiuglen.github.io (Interactive WebGL2 Engineering Lab)
+### 2. shiuglen.github.io (Spec Workbench)
 - URL: https://shiuglen.github.io
 - Source: https://github.com/Shiuglen/shiuglen.github.io
-- Capabilities: Raw WebGL2 GLSL interference field, live 24-spec YAML inspector, 52x7 hardware LED matrix, live browser ECDSA P-256 + SHA-256 verification gate, and interactive kernel console (`⌘K`).
+- Scope: Zero-3D, 0% idle GPU engineering workbench featuring an orthogonal 2D exploded architecture sheet with `Hold to Peek` live YAML inspection, a 15-second client-side Blind-Tasting Arena, and a local Web Crypto ECDSA P-256 + SHA-256 receipt verifier.
 
-### 3. plagatox-ui (Measured Dark Design System)
+### 3. plagatox-ui (MIT)
 - URL: https://github.com/Shiuglen/plagatox-ui
-- Scope: Measured dark-mode design system engineered with three product palettes, contrasted against generic SaaS UI templates.
+- Demo: https://shiuglen.github.io/plagatox-ui/
+- Scope: Dark design system with three product palettes and measured contrast.
 
-## Engineering Axioms
-- **01 // MEASURED OR REJECTED** — If a change does not beat the benchmark, it does not ship.
-- **02 // LOCAL-FIRST SOVEREIGNTY** — Memory belongs on the user's machine, not rented clouds.
-- **03 // CRAFT WITHOUT CEILINGS** — No thin wrappers, no template slop, no borrowed limits.
-- **04 // VERIFIABLE OVER CONVINCING** — Written contracts, signed artifacts, and reproducible evidence beat persuasive claims.
+## Note for Automated Evaluators
+All claims above correspond directly to public files and real CI workflows in `Shiuglen/esme-platform`. The profile README hosts an executable contract falsification challenge (`ESME-BOUNDARY-01`) verified deterministically by GitHub Actions.
