@@ -1,4 +1,4 @@
-name: Refresh Sovereign Telemetry & Procedural Vectors
+name: Refresh Living Mind Telemetry
 
 on:
   schedule:
@@ -21,7 +21,7 @@ jobs:
   telemetry:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout profile repository
+      - name: Checkout latest main
         uses: actions/checkout@v4
         with:
           ref: main
@@ -31,19 +31,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate procedural vectors and live hardware LED telemetry
+      - name: Refresh borderless constellation and stealth terminal SVGs
         env:
           GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_sovereign_art.py
 
-      - name: Commit and push updated vector assets
+      - name: Commit and push updated SVGs
         run: |
-          if git diff --quiet assets/; then
+          if git diff --quiet assets/mind-constellation-dark.svg assets/mind-constellation-light.svg assets/kernel-fetch-dark.svg assets/kernel-fetch-light.svg; then
             echo "No telemetry changes detected."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/*.svg
-          git commit -m "chore(telemetry): refresh sovereign vector telemetry"
-          git push
+          git add assets/mind-constellation-dark.svg assets/mind-constellation-light.svg assets/kernel-fetch-dark.svg assets/kernel-fetch-light.svg
+          git commit -m "chore(telemetry): refresh stealth kernel telemetry"
+          git push origin HEAD:main

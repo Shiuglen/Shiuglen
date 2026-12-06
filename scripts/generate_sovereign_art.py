@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Procedural Sovereign Vector Engine for @Shiuglen.
+"""Borderless Sovereign Vector & Living Mind Engine for @Shiuglen (v3).
 
-Generates 6 zero-template, 1px-hairline architectural SVGs (dark + light):
-  1. monolith-{dark,light}.svg         - Editorial monolith + 3D projected torus-knot & geodesic core
-  2. matrix-telemetry-{dark,light}.svg - 52x7 physical LED dot-matrix + diagonal-hatched architecture spectrum
-  3. topology-strip-{dark,light}.svg   - 4-bay hairline cognitive architecture blueprint
+Generates 4 seamless, borderless SVGs matching GitHub's native canvas
+(#0d1117 dark / #ffffff light) with ZERO boxed cards:
+  1. assets/mind-constellation-{dark,light}.svg - Interactive neural graph driven by data/mind_state.json
+  2. assets/kernel-fetch-{dark,light}.svg       - Native-stealth neofetch terminal + 52-wk micro-equalizer
 
-Pure Python 3 standard library. Never overwrites existing assets on API failure.
+Also updates the marked <!-- MIND_LOG_START --> block inside README.md.
+Pure Python 3 standard library. Never overwrites existing SVGs on API failure.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -26,11 +28,12 @@ GRAPHQL_URL = "https://api.github.com/graphql"
 REST_API = "https://api.github.com"
 ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT_DIR / "assets"
+STATE_PATH = ROOT_DIR / "data" / "mind_state.json"
+README_PATH = ROOT_DIR / "README.md"
 
 QUERY = """
 query($login: String!) {
   user(login: $login) {
-    createdAt
     repositories(privacy: PUBLIC, first: 20, orderBy: {field: UPDATED_AT, direction: DESC}) {
       totalCount
       nodes {
@@ -51,7 +54,6 @@ query($login: String!) {
       }
     }
     contributionsCollection {
-      totalCommitContributions
       contributionCalendar {
         totalContributions
         weeks {
@@ -66,48 +68,41 @@ query($login: String!) {
 }
 """
 
+# Exact GitHub native page canvas colors — ZERO seams, ZERO borders
 THEMES = {
     "dark": {
-        "bg": "#05070C",
-        "bg_panel": "#080C15",
-        "bg_elev": "#0B111E",
-        "rail": "#182235",
-        "rail_strong": "#263652",
-        "ink": "#F3F6FA",
-        "ink_dim": "#CBD5E1",
-        "muted": "#6E7F99",
-        "accent": "#2DD4BF",
-        "accent2": "#38BDF8",
-        "cta_bg": "#09171B",
-        "led": ["#0F1727", "#113B47", "#187A77", "#2DD4BF", "#7EF9E8"],
-        "wire_back": "#1A2942",
-        "wire_mid": "#197A7A",
-        "wire_front": "#2DD4BF",
-        "wire_hot": "#38BDF8",
-        "scan": "#2DD4BF",
-        "title_top": "#FFFFFF",
-        "title_bot": "#94A3B8",
+        "bg": "#0d1117",
+        "ink": "#f0f6fc",
+        "ink_dim": "#c9d1d9",
+        "muted": "#7d8590",
+        "faint": "#21262d",
+        "accent": "#2dd4bf",
+        "accent2": "#38bdf8",
+        "hot": "#ccfbf1",
+        "edge_core": "#1f4e56",
+        "edge_visitor": "#1e4b75",
+        "node_bg": "#0d1117",
+        "bar_dim": "#161b22",
+        "bar_mid": "#1a6d6c",
+        "bar_hi": "#2dd4bf",
+        "swatches": ["#0d1117", "#1f4e56", "#2dd4bf", "#38bdf8", "#f0f6fc"],
     },
     "light": {
-        "bg": "#F4F3EF",
-        "bg_panel": "#EEECE6",
-        "bg_elev": "#FAF9F6",
-        "rail": "#D2CFC4",
-        "rail_strong": "#A9A596",
-        "ink": "#0B0E14",
-        "ink_dim": "#2B3445",
-        "muted": "#626B7A",
-        "accent": "#0F766E",
-        "accent2": "#0369A1",
-        "cta_bg": "#E7F4F1",
-        "led": ["#E1DFD6", "#99D6CD", "#2AA194", "#0F766E", "#0369A1"],
-        "wire_back": "#CFCBC0",
-        "wire_mid": "#4E9A92",
-        "wire_front": "#0F766E",
-        "wire_hot": "#0369A1",
-        "scan": "#0F766E",
-        "title_top": "#0B0E14",
-        "title_bot": "#334155",
+        "bg": "#ffffff",
+        "ink": "#0f172a",
+        "ink_dim": "#334155",
+        "muted": "#64748b",
+        "faint": "#e2e8f0",
+        "accent": "#0f766e",
+        "accent2": "#0369a1",
+        "hot": "#0284c7",
+        "edge_core": "#99d6cd",
+        "edge_visitor": "#7dd3fc",
+        "node_bg": "#ffffff",
+        "bar_dim": "#f1f5f9",
+        "bar_mid": "#4e9a92",
+        "bar_hi": "#0f766e",
+        "swatches": ["#0f172a", "#0f766e", "#0369a1", "#64748b", "#e2e8f0"],
     },
 }
 
@@ -115,7 +110,7 @@ THEMES = {
 def http_json(url: str, token: str, payload: bytes | None = None) -> dict | list:
     headers = {
         "Authorization": f"Bearer {token}",
-        "User-Agent": "Shiuglen-Sovereign-Kernel-Generator/2.0",
+        "User-Agent": "Shiuglen-Living-Mind-Engine/3.0",
         "Accept": "application/vnd.github+json",
     }
     if payload is not None:
@@ -141,23 +136,14 @@ def fetch_telemetry(token: str) -> dict:
 
     user = (body.get("data") or {}).get("user")
     if not user:
-        raise RuntimeError("Missing data.user in GitHub GraphQL response")
+        raise RuntimeError("Missing data.user in GraphQL response")
 
     calendar = user["contributionsCollection"]["contributionCalendar"]
     weeks_raw = (calendar.get("weeks") or [])[-52:]
-    if not weeks_raw:
-        raise RuntimeError("Empty contributionCalendar.weeks")
-
-    weekly_grid: list[list[int]] = []
-    weekly_totals: list[int] = []
-    for wk in weeks_raw:
-        days = wk.get("contributionDays") or []
-        counts = [int(d.get("contributionCount", 0)) for d in days]
-        while len(counts) < 7:
-            counts.append(0)
-        weekly_grid.append(counts[:7])
-        weekly_totals.append(sum(counts[:7]))
-
+    weekly_totals = [
+        sum(int(d.get("contributionCount", 0)) for d in (wk.get("contributionDays") or []))
+        for wk in weeks_raw
+    ]
     total_contribs = int(calendar.get("totalContributions", sum(weekly_totals)))
     peak_week = max(weekly_totals) if weekly_totals else 0
 
@@ -175,25 +161,23 @@ def fetch_telemetry(token: str) -> dict:
                 if (edge.get("node") or {}).get("name") == "TypeScript":
                     ts_bytes = int(edge.get("size", ts_bytes))
 
-    # Fetch live counts of formal specs and architecture docs in esme-platform
     spec_count = 26
     doc_count = 20
     try:
-        estandar_items = http_json(f"{REST_API}/repos/{USERNAME}/esme-platform/contents/estandar", token)
-        if isinstance(estandar_items, list) and len(estandar_items) > 0:
-            spec_count = len(estandar_items)
+        items = http_json(f"{REST_API}/repos/{USERNAME}/esme-platform/contents/estandar", token)
+        if isinstance(items, list) and items:
+            spec_count = len(items)
     except RuntimeError:
         pass
-
     try:
-        docs_items = http_json(f"{REST_API}/repos/{USERNAME}/esme-platform/contents/docs", token)
-        if isinstance(docs_items, list) and len(docs_items) > 0:
-            doc_count = len(docs_items)
+        items = http_json(f"{REST_API}/repos/{USERNAME}/esme-platform/contents/docs", token)
+        if isinstance(items, list) and items:
+            doc_count = len(items)
     except RuntimeError:
         pass
 
     return {
-        "weekly_grid": weekly_grid,
+        "weekly_totals": weekly_totals,
         "total_contribs": total_contribs,
         "peak_week": peak_week,
         "total_public_commits": max(total_public_commits, esme_commits),
@@ -206,451 +190,367 @@ def fetch_telemetry(token: str) -> dict:
     }
 
 
-def rotate_3d(x: float, y: float, z: float, ax: float, ay: float, az: float) -> tuple[float, float, float]:
-    # Rotate X
-    cy, sy = math.cos(ax), math.sin(ax)
-    y, z = y * cy - z * sy, y * sy + z * cy
-    # Rotate Y
-    cx, sx = math.cos(ay), math.sin(ay)
-    x, z = x * cx + z * sx, -x * sx + z * cx
-    # Rotate Z
-    cz, sz = math.cos(az), math.sin(az)
-    x, y = x * cz - y * sz, x * sz + y * cz
-    return x, y, z
+def layout_nodes(
+    core_nodes: list[dict], imprints: list[dict], topology: str
+) -> tuple[list[tuple[float, float, dict]], list[tuple[float, float, dict]]]:
+    cx, cy = 450.0, 162.0
+    core_pos: list[tuple[float, float, dict]] = []
+    imp_pos: list[tuple[float, float, dict]] = []
 
+    n_core = max(len(core_nodes), 1)
+    n_imp = len(imprints)
 
-def project_3d(
-    x: float, y: float, z: float, cx: float, cy: float, scale: float, cam_dist: float = 5.4
-) -> tuple[float, float, float]:
-    factor = cam_dist / (cam_dist + z)
-    return cx + x * scale * factor, cy - y * scale * factor, z
-
-
-def build_monolith_svg(data: dict, mode: str) -> str:
-    t = THEMES[mode]
-
-    # Procedural 3D sculpture center in right zone (x=488..900, y=38..354)
-    sc_cx, sc_cy = 694.0, 196.0
-    sc_scale = 88.0
-    ax, ay, az = math.radians(28.4), math.radians(42.8), math.radians(-12.0)
-
-    segments: list[tuple[float, float, float, float, float, str, float, float]] = []
-
-    # 1. Outer geodesic latitude/longitude wireframe cage (radius 1.48)
-    cage_r = 1.48
-    for lat_deg in (-55, -25, 0, 25, 55):
-        lat = math.radians(lat_deg)
-        pts = []
-        steps = 44
-        for i in range(steps + 1):
-            lon = (i / steps) * 2.0 * math.pi
-            px = cage_r * math.cos(lat) * math.cos(lon)
-            py = cage_r * math.sin(lat)
-            pz = cage_r * math.cos(lat) * math.sin(lon)
-            rx, ry, rz = rotate_3d(px, py, pz, ax, ay, az)
-            pts.append(project_3d(rx, ry, rz, sc_cx, sc_cy, sc_scale))
-        for i in range(steps):
-            x1, y1, z1 = pts[i]
-            x2, y2, z2 = pts[i + 1]
-            z_avg = (z1 + z2) * 0.5
-            op = 0.22 if z_avg > 0 else 0.55
-            segments.append((z_avg, x1, y1, x2, y2, t["wire_back"], 0.75, op))
-
-    for lon_deg in range(0, 180, 36):
-        lon = math.radians(lon_deg)
-        pts = []
-        steps = 36
-        for i in range(steps + 1):
-            theta = (i / steps) * 2.0 * math.pi
-            px = cage_r * math.sin(theta) * math.cos(lon)
-            py = cage_r * math.cos(theta)
-            pz = cage_r * math.sin(theta) * math.sin(lon)
-            rx, ry, pz2 = rotate_3d(px, py, pz, ax, ay, az)
-            pts.append(project_3d(rx, ry, pz2, sc_cx, sc_cy, sc_scale))
-        for i in range(steps):
-            x1, y1, z1 = pts[i]
-            x2, y2, z2 = pts[i + 1]
-            z_avg = (z1 + z2) * 0.5
-            op = 0.20 if z_avg > 0 else 0.45
-            segments.append((z_avg, x1, y1, x2, y2, t["wire_back"], 0.7, op))
-
-    # 2. Inner (p=3, q=5) Neural Torus Knot core + glowing signal pulse spline
-    knot_steps = 180
-    knot_pts: list[tuple[float, float, float]] = []
-    p_k, q_k = 3, 5
-    R_maj, r_min = 0.88, 0.34
-    for i in range(knot_steps):
-        u = (i / knot_steps) * 2.0 * math.pi
-        kx = (R_maj + r_min * math.cos(q_k * u)) * math.cos(p_k * u)
-        ky = (R_maj + r_min * math.cos(q_k * u)) * math.sin(p_k * u)
-        kz = r_min * math.sin(q_k * u)
-        rx, ry, rz = rotate_3d(kx, ky, kz, ax + 0.35, ay - 0.25, az)
-        knot_pts.append(project_3d(rx, ry, rz, sc_cx, sc_cy, sc_scale))
-
-    for i in range(knot_steps):
-        x1, y1, z1 = knot_pts[i]
-        x2, y2, z2 = knot_pts[(i + 1) % knot_steps]
-        z_avg = (z1 + z2) * 0.5
-        if z_avg > 0.35:
-            col, sw, op = t["wire_back"], 1.1, 0.65
-        elif z_avg > -0.15:
-            col, sw, op = t["wire_mid"], 1.45, 0.85
-        elif z_avg > -0.65:
-            col, sw, op = t["wire_front"], 1.85, 0.95
-        else:
-            col, sw, op = t["wire_hot"], 2.25, 1.0
-        segments.append((z_avg - 2.0, x1, y1, x2, y2, col, sw, op))
-
-    # Painter's algorithm: draw farthest Z first (+Z into screen, -Z toward viewer)
-    segments.sort(key=lambda s: -s[0])
-    wire_lines = "\n    ".join(
-        f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" '
-        f'stroke="{col}" stroke-width="{sw:.2f}" stroke-linecap="round" opacity="{op:.2f}"/>'
-        for _, x1, y1, x2, y2, col, sw, op in segments
-    )
-
-    # Continuous closed torus-knot path for CSS animated optical pulse packet
-    pulse_d = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y, _ in knot_pts) + " Z"
-
-    # Highlighted vertices along the front crest
-    vertex_dots = "\n    ".join(
-        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.2" fill="{t["wire_hot"]}" opacity="0.9"/>'
-        for idx, (x, y, z) in enumerate(knot_pts)
-        if idx % 12 == 0 and z < -0.1
-    )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-label="Jin Sakai (@Shiuglen) — AI Systems Engineer · Sovereign Kernel">
-  <defs>
-    <linearGradient id="monoTitle-{mode}" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{t['title_top']}"/>
-      <stop offset="100%" stop-color="{t['title_bot']}"/>
-    </linearGradient>
-    <radialGradient id="coreAura-{mode}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.16"/>
-      <stop offset="60%" stop-color="{t['accent2']}" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="{t['bg']}" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="fineGrid-{mode}" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="{t['rail']}" stroke-width="0.6" opacity="0.42"/>
-    </pattern>
-  </defs>
-
-  <style>
-    .mono {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }}
-    .disp {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    }}
-    @keyframes beacon {{
-      0% {{ r: 3.5px; opacity: 0.85; }}
-      75% {{ r: 9.5px; opacity: 0; }}
-      100% {{ r: 9.5px; opacity: 0; }}
-    }}
-    @keyframes knotPulse {{
-      0% {{ stroke-dashoffset: 1200; }}
-      100% {{ stroke-dashoffset: 0; }}
-    }}
-    .beacon-ring {{
-      animation: beacon 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-    }}
-    .knot-beam {{
-      stroke-dasharray: 46 254;
-      animation: knotPulse 7.5s linear infinite;
-    }}
-  </style>
-
-  <!-- Continuous 1px Architectural Chassis (Zero rounded card clutter) -->
-  <rect x="0.5" y="0.5" width="899" height="389" rx="2" fill="{t['bg']}" stroke="{t['rail']}" stroke-width="1"/>
-  <rect x="1" y="1" width="898" height="388" fill="url(#fineGrid-{mode})" opacity="0.6"/>
-
-  <!-- Top Hairline Bar -->
-  <line x1="0" y1="38" x2="900" y2="38" stroke="{t['rail']}" stroke-width="1"/>
-  <circle class="beacon-ring" cx="26" cy="19" r="3.5" fill="none" stroke="{t['accent']}" stroke-width="1.2"/>
-  <circle cx="26" cy="19" r="3.5" fill="{t['accent']}"/>
-  <text x="40" y="23" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.8" fill="{t['ink']}">00 // SOVEREIGN KERNEL</text>
-  <text x="472" y="23" text-anchor="end" class="mono" font-size="10" letter-spacing="1.4" fill="{t['muted']}">AI SYSTEMS ENGINEER</text>
-  <text x="876" y="23" text-anchor="end" class="mono" font-size="10" letter-spacing="1.4" fill="{t['accent']}">INTERACTIVE LAB LIVE ↗</text>
-
-  <!-- Central Vertical Hairline Rail -->
-  <line x1="488" y1="0" x2="488" y2="390" stroke="{t['rail']}" stroke-width="1"/>
-
-  <!-- Bottom Hairline Bar -->
-  <line x1="0" y1="354" x2="900" y2="354" stroke="{t['rail']}" stroke-width="1"/>
-  <text x="24" y="376" class="mono" font-size="9" letter-spacing="1.1" fill="{t['muted']}">OPEN-CORE MIT · .MIND · ED25519</text>
-  <text x="472" y="376" text-anchor="end" class="mono" font-size="9" letter-spacing="1.1" fill="{t['accent2']}">{data['spec_count']} SPECS · {data['esme_commits']}+ COMMITS</text>
-  <text x="506" y="376" class="mono" font-size="9" letter-spacing="1.0" fill="{t['muted']}">AZ 42.8° · EL 28.4°</text>
-  <text x="876" y="376" text-anchor="end" class="mono" font-size="9" letter-spacing="1.0" fill="{t['muted']}">TORUS KNOT (3,5) · GEODESIC</text>
-
-  <!-- Left Editorial Monolith -->
-  <g>
-    <text x="28" y="114" class="disp" font-size="58" font-weight="800" letter-spacing="-1" fill="url(#monoTitle-{mode})">JIN</text>
-    <text x="28" y="168" class="disp" font-size="58" font-weight="800" letter-spacing="-1" fill="url(#monoTitle-{mode})">SAKAI</text>
-
-    <text x="28" y="198" class="mono" font-size="13" font-weight="700" letter-spacing="1.2" fill="{t['accent']}">@Shiuglen</text>
-    <text x="118" y="198" class="mono" font-size="10.5" letter-spacing="1.6" fill="{t['muted']}">// COGNITIVE SYSTEMS ARCHITECT</text>
-
-    <text x="28" y="232" class="disp" font-size="13.5" font-weight="500" fill="{t['ink_dim']}">Most people prompt models.</text>
-    <text x="28" y="252" class="disp" font-size="13.5" font-weight="500" fill="{t['ink_dim']}">I engineer the local mind, the harness,</text>
-    <text x="28" y="272" class="disp" font-size="13.5" font-weight="500" fill="{t['ink_dim']}">and the cryptographic judge they think inside.</text>
-
-    <!-- Sharp Embedded Interactive Lab CTA -->
-    <rect x="28" y="294" width="434" height="40" rx="2" fill="{t['cta_bg']}" stroke="{t['accent']}" stroke-width="1"/>
-    <circle cx="46" cy="314" r="3" fill="{t['accent']}"/>
-    <text x="58" y="318" class="mono" font-size="11" font-weight="700" letter-spacing="1.2" fill="{t['ink']}">LAUNCH INTERACTIVE WEBGL2 LAB</text>
-    <text x="448" y="318" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="{t['accent']}">shiuglen.github.io ↗</text>
-  </g>
-
-  <!-- Right Procedural 3D Sculpture -->
-  <g>
-    <circle cx="{sc_cx:.0f}" cy="{sc_cy:.0f}" r="154" fill="url(#coreAura-{mode})"/>
-    <circle cx="{sc_cx:.0f}" cy="{sc_cy:.0f}" r="142" fill="none" stroke="{t['rail']}" stroke-width="0.8" stroke-dasharray="3 5"/>
-    <circle cx="{sc_cx:.0f}" cy="{sc_cy:.0f}" r="126" fill="none" stroke="{t['rail']}" stroke-width="0.6"/>
-    <!-- Precision crosshair ticks -->
-    <line x1="{sc_cx - 154:.0f}" y1="{sc_cy:.0f}" x2="{sc_cx - 144:.0f}" y2="{sc_cy:.0f}" stroke="{t['accent']}" stroke-width="1"/>
-    <line x1="{sc_cx + 144:.0f}" y1="{sc_cy:.0f}" x2="{sc_cx + 154:.0f}" y2="{sc_cy:.0f}" stroke="{t['accent']}" stroke-width="1"/>
-    <line x1="{sc_cx:.0f}" y1="{sc_cy - 154:.0f}" x2="{sc_cx:.0f}" y2="{sc_cy - 144:.0f}" stroke="{t['accent']}" stroke-width="1"/>
-    <line x1="{sc_cx:.0f}" y1="{sc_cy + 144:.0f}" x2="{sc_cx:.0f}" y2="{sc_cy + 154:.0f}" stroke="{t['accent']}" stroke-width="1"/>
-
-    {wire_lines}
-
-    <!-- Animated CSS signal pulse flowing through the 3D knot -->
-    <path d="{pulse_d}" fill="none" stroke="{t['wire_hot']}" stroke-width="2.4" stroke-linecap="round" class="knot-beam" opacity="0.9"/>
-
-    {vertex_dots}
-  </g>
-</svg>
-"""
-
-
-def build_matrix_telemetry_svg(data: dict, mode: str) -> str:
-    t = THEMES[mode]
-    grid: list[list[int]] = data["weekly_grid"]
-
-    # 52x7 Physical Hardware LED Matrix inside x=24..626, y=54..148
-    cols = 52
-    rows = 7
-    pitch_x = 11.4
-    pitch_y = 11.4
-    led_size = 8.4
-    start_x = 28.0
-    start_y = 56.0
-
-    led_rects: list[str] = []
-    for c in range(cols):
-        wk = grid[c] if c < len(grid) else [0] * 7
-        for r in range(rows):
-            cnt = wk[r] if r < len(wk) else 0
-            if cnt >= 20:
-                fill = t["led"][4]
-            elif cnt >= 6:
-                fill = t["led"][3]
-            elif cnt >= 2:
-                fill = t["led"][2]
-            elif cnt >= 1:
-                fill = t["led"][1]
+    if topology == "HELIX":
+        # Double sinusoidal strand across x=78..822
+        all_items = [("core", n) for n in core_nodes] + [("imp", im) for im in imprints]
+        total = max(len(all_items), 1)
+        for i, (kind, node) in enumerate(all_items):
+            frac = i / max(total - 1, 1)
+            x = 76.0 + frac * 748.0
+            strand = 1 if i % 2 == 0 else -1
+            y = cy + strand * (54.0 + 28.0 * math.sin(frac * math.pi * 2.5))
+            if kind == "core":
+                core_pos.append((x, y, node))
             else:
-                fill = t["led"][0]
+                imp_pos.append((x, y, node))
 
-            lx = start_x + c * pitch_x
-            ly = start_y + r * pitch_y
-            led_rects.append(
-                f'<rect x="{lx:.1f}" y="{ly:.1f}" width="{led_size}" height="{led_size}" rx="1" fill="{fill}"/>'
-            )
+    elif topology == "LATTICE":
+        # Clean symmetric crystalline rows around central core
+        left_core = core_nodes[: n_core // 2]
+        right_core = core_nodes[n_core // 2 :]
+        for idx, node in enumerate(left_core):
+            x = 120.0 + (idx % 2) * 140.0
+            y = 92.0 + (idx // 2) * 136.0
+            core_pos.append((x, y, node))
+        for idx, node in enumerate(right_core):
+            x = 640.0 + (idx % 2) * 140.0
+            y = 92.0 + (idx // 2) * 136.0
+            core_pos.append((x, y, node))
+        for idx, imp in enumerate(imprints):
+            side = -1 if idx % 2 == 0 else 1
+            col = idx // 2
+            x = cx + side * (165.0 + (col % 3) * 115.0)
+            y = 66.0 if col % 2 == 0 else 258.0
+            imp_pos.append((max(68.0, min(832.0, x)), y, imp))
 
-    leds_svg = "\n    ".join(led_rects)
+    elif topology == "VORTEX":
+        # Golden-angle Fibonacci spiral radiating outward from core
+        golden_angle = 2.399963229728653
+        all_items = [("core", n) for n in core_nodes] + [("imp", im) for im in imprints]
+        for idx, (kind, node) in enumerate(all_items):
+            r = 86.0 + idx * 14.5
+            ang = idx * golden_angle - 0.6
+            x = cx + math.cos(ang) * min(r * 1.48, 378.0)
+            y = cy + math.sin(ang) * min(r * 0.56, 108.0)
+            if kind == "core":
+                core_pos.append((x, y, node))
+            else:
+                imp_pos.append((x, y, node))
 
-    # Diagonal-Hatched Architecture Bars in bottom-left bay (y=176..268)
-    synced_esc = html.escape(data["synced_utc"])
+    else:
+        # ORBITAL (default): twin concentric elliptical orbits with clean label spacing
+        for idx, node in enumerate(core_nodes):
+            ang = (idx / n_core) * math.pi * 2.0 - math.pi / 2.0 + 0.22
+            x = cx + math.cos(ang) * 218.0
+            y = cy + math.sin(ang) * 82.0
+            core_pos.append((x, y, node))
+        for idx, imp in enumerate(imprints):
+            ang = (idx / max(n_imp, 1)) * math.pi * 2.0 + 0.18
+            x = cx + math.cos(ang) * 372.0
+            y = cy + math.sin(ang) * 102.0
+            imp_pos.append((x, y, imp))
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 296" width="900" height="296" role="img" aria-label="Hardware LED Telemetry Matrix and Engineering Spectrum for @Shiuglen">
-  <defs>
-    <pattern id="hatchTeal-{mode}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="{t['accent']}" stroke-width="2.2"/>
-    </pattern>
-    <pattern id="hatchIce-{mode}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="{t['accent2']}" stroke-width="2.2"/>
-    </pattern>
-    <pattern id="hatchMuted-{mode}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="{t['rail_strong']}" stroke-width="2.2"/>
-    </pattern>
-    <linearGradient id="scanSweep-{mode}" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{t['scan']}" stop-opacity="0"/>
-      <stop offset="70%" stop-color="{t['scan']}" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="{t['scan']}" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="ledClip-{mode}">
-      <rect x="24" y="52" width="600" height="90"/>
-    </clipPath>
-  </defs>
-
-  <style>
-    .mono {{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }}
-    @keyframes ledSweep {{
-      0% {{ transform: translateX(-60px); }}
-      100% {{ transform: translateX(620px); }}
-    }}
-    @keyframes dotPing {{
-      0% {{ r: 3px; opacity: 0.85; }}
-      75% {{ r: 8.5px; opacity: 0; }}
-      100% {{ r: 8.5px; opacity: 0; }}
-    }}
-    .sweep-bar {{
-      animation: ledSweep 6s linear infinite;
-    }}
-    .ping-ring {{
-      animation: dotPing 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-    }}
-  </style>
-
-  <!-- Outer 1px Hairline Chassis -->
-  <rect x="0.5" y="0.5" width="899" height="295" rx="2" fill="{t['bg']}" stroke="{t['rail']}" stroke-width="1"/>
-
-  <!-- Top Rail Strip -->
-  <line x1="0" y1="36" x2="900" y2="36" stroke="{t['rail']}" stroke-width="1"/>
-  <circle class="ping-ring" cx="24" cy="18" r="3" fill="none" stroke="{t['accent']}" stroke-width="1.2"/>
-  <circle cx="24" cy="18" r="3" fill="{t['accent']}"/>
-  <text x="37" y="22" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="{t['ink']}">01 // HARDWARE LED DOT-MATRIX · 364-DAY SIGNAL</text>
-  <text x="878" y="22" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.2" fill="{t['muted']}">SYNCED {synced_esc}</text>
-
-  <!-- Vertical Rail separating Matrix/Spectrum from Right Telemetry Column -->
-  <line x1="650" y1="36" x2="650" y2="296" stroke="{t['rail']}" stroke-width="1"/>
-
-  <!-- Horizontal Rail separating LED Matrix (top-left) and Hatched Spectrum (bottom-left) -->
-  <line x1="0" y1="168" x2="650" y2="168" stroke="{t['rail']}" stroke-width="1"/>
-
-  <!-- Top-Left: 52x7 Physical Micro-LED Matrix -->
-  <g>
-    <rect x="24" y="52" width="600" height="87" fill="{t['bg_panel']}" stroke="{t['rail']}" stroke-width="1"/>
-    {leds_svg}
-    <g clip-path="url(#ledClip-{mode})">
-      <rect class="sweep-bar" x="24" y="52" width="44" height="87" fill="url(#scanSweep-{mode})"/>
-    </g>
-    <text x="24" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">DEC</text>
-    <text x="122" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">FEB</text>
-    <text x="220" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">APR</text>
-    <text x="318" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">JUN</text>
-    <text x="416" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">AUG</text>
-    <text x="514" y="156" class="mono" font-size="9" letter-spacing="1.2" fill="{t['muted']}">OCT</text>
-    <text x="624" y="156" text-anchor="end" class="mono" font-size="9" font-weight="700" letter-spacing="1.2" fill="{t['accent']}">NOW</text>
-  </g>
-
-  <!-- Bottom-Left: Diagonal-Hatched Architecture Spectrum -->
-  <g>
-    <text x="24" y="185" class="mono" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="{t['muted']}">PUBLIC ARCHITECTURE COMPOSITION (SELF-MEASURED)</text>
-
-    <!-- Bar 1 -->
-    <text x="24" y="205" class="mono" font-size="10" fill="{t['ink_dim']}">ESME-PLATFORM KERNEL</text>
-    <text x="624" y="205" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="{t['accent']}">{data['ts_mb']} MB TS · {data['esme_commits']}+ COMMITS</text>
-    <rect x="24" y="210" width="600" height="7" fill="{t['bg_panel']}" stroke="{t['rail']}" stroke-width="0.8"/>
-    <rect x="24" y="210" width="545" height="7" fill="url(#hatchTeal-{mode})"/>
-
-    <!-- Bar 2 -->
-    <text x="24" y="235" class="mono" font-size="10" fill="{t['ink_dim']}">FORMAL YAML SPECS &amp; DOCS</text>
-    <text x="624" y="235" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="{t['accent2']}">{data['spec_count']} SPECS · {data['doc_count']} DOCS</text>
-    <rect x="24" y="240" width="600" height="7" fill="{t['bg_panel']}" stroke="{t['rail']}" stroke-width="0.8"/>
-    <rect x="24" y="240" width="440" height="7" fill="url(#hatchIce-{mode})"/>
-
-    <!-- Bar 3 -->
-    <text x="24" y="265" class="mono" font-size="10" fill="{t['ink_dim']}">OPTICAL DESIGN &amp; WEBGL LAB</text>
-    <text x="624" y="265" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="{t['ink']}">PLAGATOX-UI · SHIUGLEN.GITHUB.IO</text>
-    <rect x="24" y="270" width="600" height="7" fill="{t['bg_panel']}" stroke="{t['rail']}" stroke-width="0.8"/>
-    <rect x="24" y="270" width="335" height="7" fill="url(#hatchMuted-{mode})"/>
-  </g>
-
-  <!-- Right Unified Telemetry Column (5 hairline-separated rows) -->
-  <g>
-    <text x="670" y="68" class="mono" font-size="9.5" letter-spacing="1.3" fill="{t['muted']}">12M SIGNAL</text>
-    <text x="878" y="70" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="{t['accent']}">{data['total_contribs']:,}</text>
-    <line x1="650" y1="88" x2="900" y2="88" stroke="{t['rail']}" stroke-width="1"/>
-
-    <text x="670" y="120" class="mono" font-size="9.5" letter-spacing="1.3" fill="{t['muted']}">PUBLIC COMMITS</text>
-    <text x="878" y="122" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="{t['ink']}">{data['total_public_commits']}+</text>
-    <line x1="650" y1="140" x2="900" y2="140" stroke="{t['rail']}" stroke-width="1"/>
-
-    <text x="670" y="172" class="mono" font-size="9.5" letter-spacing="1.3" fill="{t['muted']}">PEAK BURST</text>
-    <text x="878" y="174" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="{t['ink']}">{data['peak_week']} / wk</text>
-    <line x1="650" y1="192" x2="900" y2="192" stroke="{t['rail']}" stroke-width="1"/>
-
-    <text x="670" y="224" class="mono" font-size="9.5" letter-spacing="1.3" fill="{t['muted']}">FORMAL SPECS</text>
-    <text x="878" y="226" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="{t['accent2']}">{data['spec_count']} YAML</text>
-    <line x1="650" y1="244" x2="900" y2="244" stroke="{t['rail']}" stroke-width="1"/>
-
-    <text x="670" y="274" class="mono" font-size="9.5" letter-spacing="1.3" fill="{t['muted']}">ACTIVE KERNEL</text>
-    <text x="878" y="276" text-anchor="end" class="mono" font-size="15" font-weight="700" fill="{t['accent']}">{data['ts_mb']} MB TS</text>
-  </g>
-</svg>
-"""
+    return core_pos, imp_pos
 
 
-def build_topology_strip_svg(data: dict, mode: str) -> str:
+def build_constellation_svg(state: dict, mode: str) -> str:
     t = THEMES[mode]
-    bays = [
-        ("01 / LOCAL MIND", "Portable .mind+zip", "160–290 ms local recall", "Zero cloud inference"),
-        ("02 / AGENT HARNESS", "Model-Neutral Loop", f"{data['spec_count']} formal YAML contracts", "Explicit effort budgets"),
-        ("03 / CRYPTO VERIFIER", "Prueba 0 & Ed25519", "Deny-all extension host", "Measured or rejected"),
-        ("04 / OPTICAL CRAFT", "WebGL2 GLSL Shaders", "60fps batched LED canvas", "Zero SaaS template slop"),
-    ]
+    gen = int(state.get("generation", 1))
+    topology = str(state.get("topology", "ORBITAL")).upper()
+    core_nodes = list(state.get("core_nodes") or [])
+    imprints = list(state.get("imprints") or [])
 
-    bay_svg: list[str] = []
-    for idx, (tag, title, line1, line2) in enumerate(bays):
-        bx = idx * 225
-        if idx > 0:
-            bay_svg.append(
-                f'<line x1="{bx}" y1="34" x2="{bx}" y2="152" stroke="{t["rail"]}" stroke-width="1"/>'
-            )
-        accent_col = t["accent2"] if idx == 3 else t["accent"]
-        bay_svg.append(
-            f'<text x="{bx + 20}" y="62" class="mono" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="{accent_col}">{html.escape(tag)}</text>'
-            f'<text x="{bx + 20}" y="90" class="disp" font-size="17" font-weight="700" fill="{t["ink"]}">{html.escape(title)}</text>'
-            f'<text x="{bx + 20}" y="114" class="mono" font-size="10.5" fill="{t["ink_dim"]}">{html.escape(line1)}</text>'
-            f'<text x="{bx + 20}" y="132" class="mono" font-size="10.5" fill="{t["muted"]}">{html.escape(line2)}</text>'
+    cx, cy = 450.0, 162.0
+    core_pos, imp_pos = layout_nodes(core_nodes, imprints, topology)
+
+    # Subtle orbital guide rings (only in ORBITAL/VORTEX, ultra-faint, zero outer box)
+    guides = ""
+    if topology in ("ORBITAL", "VORTEX"):
+        guides = (
+            f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="218" ry="82" fill="none" stroke="{t["faint"]}" stroke-width="0.9" stroke-dasharray="3 5"/>'
+            f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="372" ry="102" fill="none" stroke="{t["faint"]}" stroke-width="0.7" stroke-dasharray="2 6"/>'
         )
 
-    bays_block = "\n  ".join(bay_svg)
+    edges_svg: list[str] = []
+    pulses_svg: list[str] = []
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 188" width="900" height="188" role="img" aria-label="Sovereign Cognitive Architecture Topology — Local Mind to Optical Craft">
+    # Curved Bezier synaptic pathways from central nucleus to core nodes
+    for idx, (x, y, _) in enumerate(core_pos):
+        mx = (cx + x) * 0.5 + (y - cy) * 0.12
+        my = (cy + y) * 0.5 - (x - cx) * 0.08
+        path_d = f"M {cx:.1f} {cy:.1f} Q {mx:.1f} {my:.1f} {x:.1f} {y:.1f}"
+        edges_svg.append(
+            f'<path d="{path_d}" fill="none" stroke="{t["edge_core"]}" stroke-width="1.1" opacity="0.85"/>'
+        )
+        delay = (idx * 0.45) % 3.6
+        pulses_svg.append(
+            f'<path d="{path_d}" fill="none" stroke="{t["accent"]}" stroke-width="1.8" '
+            f'class="syn-pulse" style="animation-delay:{delay:.2f}s"/>'
+        )
+
+    # Synaptic pathways to visitor-imprinted nodes (connecting from nearest core node + faint core tether)
+    for idx, (x, y, _) in enumerate(imp_pos):
+        nearest = min(core_pos, key=lambda c: (c[0] - x) ** 2 + (c[1] - y) ** 2) if core_pos else (cx, cy, {})
+        nx, ny = nearest[0], nearest[1]
+        mx = (nx + x) * 0.5
+        my = (ny + y) * 0.5 - 14.0
+        path_d = f"M {nx:.1f} {ny:.1f} Q {mx:.1f} {my:.1f} {x:.1f} {y:.1f}"
+        edges_svg.append(
+            f'<path d="{path_d}" fill="none" stroke="{t["edge_visitor"]}" stroke-width="1.2" opacity="0.9"/>'
+        )
+        delay = (idx * 0.55 + 0.3) % 3.6
+        pulses_svg.append(
+            f'<path d="{path_d}" fill="none" stroke="{t["accent2"]}" stroke-width="2" '
+            f'class="syn-pulse" style="animation-delay:{delay:.2f}s"/>'
+        )
+
+    # Render core nodes
+    nodes_svg: list[str] = []
+    for x, y, node in core_pos:
+        lbl = html.escape(str(node.get("label", "")))
+        anchor = "middle"
+        dx = 0.0
+        dy = -12.0 if y < cy else 17.0
+        nodes_svg.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{t["node_bg"]}" stroke="{t["accent"]}" stroke-width="1.6"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.8" fill="{t["accent"]}"/>'
+            f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" text-anchor="{anchor}" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="{t["ink_dim"]}">{lbl}</text>'
+        )
+
+    # Render visitor-imprinted nodes (electric diamond markers + @author)
+    for x, y, imp in imp_pos:
+        concept = html.escape(str(imp.get("concept", "")))
+        author = html.escape("@" + str(imp.get("author", "")))
+        dy_top = -13.0 if y < cy else 16.0
+        dy_sub = -24.0 if y < cy else 27.0
+        nodes_svg.append(
+            f'<polygon points="{x:.1f},{y-6:.1f} {x+6:.1f},{y:.1f} {x:.1f},{y+6:.1f} {x-6:.1f},{y:.1f}" '
+            f'fill="{t["node_bg"]}" stroke="{t["accent2"]}" stroke-width="1.6"/>'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2" fill="{t["accent2"]}"/>'
+            f'<text x="{x:.1f}" y="{y + dy_top:.1f}" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="{t["accent2"]}">{concept}</text>'
+            f'<text x="{x:.1f}" y="{y + dy_sub:.1f}" text-anchor="middle" class="mono" font-size="8.2" fill="{t["muted"]}">{author}</text>'
+        )
+
+    total_synapses = len(core_nodes) + len(imprints)
+    empty_hint = (
+        f'<text x="450" y="286" text-anchor="middle" class="mono" font-size="9.5" letter-spacing="1.2" fill="{t["muted"]}">'
+        f'OUTER ORBIT OPEN — CLICK "IMPRINT A SYNAPSE" BELOW TO ADD YOUR NODE LIVE VIA GITHUB ACTIONS</text>'
+        if len(imprints) == 0
+        else f'<text x="450" y="286" text-anchor="middle" class="mono" font-size="9.5" letter-spacing="1.2" fill="{t["muted"]}">'
+        f'LATEST IMPRINT: {html.escape(imprints[-1]["concept"])} BY @{html.escape(imprints[-1]["author"])} · SHA-256 {html.escape(imprints[-1]["hash"])}</text>'
+    )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 295" width="900" height="295" role="img" aria-label="Living Mind Neural Constellation — Generation {gen}, Topology {topology}">
+  <defs>
+    <radialGradient id="nucGlow-{mode}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="{t['accent']}" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="{t['accent2']}" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="{t['bg']}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
   <style>
     .mono {{
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }}
-    .disp {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    @keyframes corePing {{
+      0% {{ r: 16px; opacity: 0.7; }}
+      80% {{ r: 40px; opacity: 0; }}
+      100% {{ r: 40px; opacity: 0; }}
     }}
-    @keyframes busFlow {{
-      0% {{ stroke-dashoffset: 180; }}
-      100% {{ stroke-dashoffset: 0; }}
+    @keyframes synFlow {{
+      0% {{ stroke-dashoffset: 180; opacity: 0; }}
+      20% {{ opacity: 0.95; }}
+      80% {{ opacity: 0.95; }}
+      100% {{ stroke-dashoffset: 0; opacity: 0; }}
     }}
-    .signal-bus {{
-      stroke-dasharray: 28 152;
-      animation: busFlow 3.2s linear infinite;
+    .core-ring {{
+      animation: corePing 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }}
+    .syn-pulse {{
+      stroke-dasharray: 14 166;
+      animation: synFlow 3.6s linear infinite;
     }}
   </style>
 
-  <!-- Continuous 1px Architectural Chassis -->
-  <rect x="0.5" y="0.5" width="899" height="187" rx="2" fill="{t['bg']}" stroke="{t['rail']}" stroke-width="1"/>
+  <!-- Seamless GitHub native background — ZERO borders, ZERO boxes -->
+  <rect x="0" y="0" width="900" height="295" fill="{t['bg']}"/>
 
-  <!-- Top Header Rail -->
-  <line x1="0" y1="34" x2="900" y2="34" stroke="{t['rail']}" stroke-width="1"/>
-  <text x="20" y="21" class="mono" font-size="10" font-weight="700" letter-spacing="1.6" fill="{t['ink']}">02 // COGNITIVE EXECUTION TOPOLOGY</text>
-  <text x="880" y="21" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1.4" fill="{t['muted']}">NO WRAPPERS · NO BORROWED CEILINGS</text>
+  <!-- Hairline Header Strip -->
+  <circle cx="20" cy="18" r="3" fill="{t['accent']}"/>
+  <text x="32" y="22" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="{t['ink']}">LIVING MIND CONSTELLATION</text>
+  <text x="274" y="22" class="mono" font-size="10" letter-spacing="1.2" fill="{t['muted']}">·  GEN #{gen:03d}  ·  TOPOLOGY: {topology}</text>
+  <text x="884" y="22" text-anchor="end" class="mono" font-size="10" letter-spacing="1.2" fill="{t['accent2']}">{total_synapses} SYNAPSES ({len(imprints)} VISITOR)</text>
+  <line x1="16" y1="34" x2="884" y2="34" stroke="{t['faint']}" stroke-width="1"/>
 
-  <!-- 4 Hairline Bays -->
-  {bays_block}
+  <!-- Subtle Guides & Synaptic Edges -->
+  {guides}
+  {"".join(edges_svg)}
+  {"".join(pulses_svg)}
 
-  <!-- Bottom Signal Bus -->
-  <line x1="0" y1="152" x2="900" y2="152" stroke="{t['rail']}" stroke-width="1"/>
-  <line x1="20" y1="170" x2="880" y2="170" stroke="{t['rail_strong']}" stroke-width="1.2"/>
-  <line x1="20" y1="170" x2="880" y2="170" stroke="{t['accent']}" stroke-width="2.2" class="signal-bus"/>
-  <circle cx="20" cy="170" r="2.8" fill="{t['accent']}"/>
-  <circle cx="245" cy="170" r="2.8" fill="{t['accent']}"/>
-  <circle cx="470" cy="170" r="2.8" fill="{t['accent']}"/>
-  <circle cx="695" cy="170" r="2.8" fill="{t['accent2']}"/>
-  <path d="M874 166 L881 170 L874 174" fill="none" stroke="{t['accent2']}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Central Pulsing Nucleus -->
+  <circle cx="{cx:.0f}" cy="{cy:.0f}" r="58" fill="url(#nucGlow-{mode})"/>
+  <circle class="core-ring" cx="{cx:.0f}" cy="{cy:.0f}" r="18" fill="none" stroke="{t['accent']}" stroke-width="1.2"/>
+  <circle cx="{cx:.0f}" cy="{cy:.0f}" r="18" fill="{t['bg']}" stroke="{t['accent']}" stroke-width="1.8"/>
+  <circle cx="{cx:.0f}" cy="{cy:.0f}" r="5.5" fill="{t['accent']}"/>
+  <text x="{cx:.0f}" y="{cy + 32:.0f}" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="{t['ink']}">ESME // GEN #{gen:03d}</text>
+
+  <!-- Core & Visitor Nodes -->
+  {"".join(nodes_svg)}
+
+  <!-- Bottom Live Status Line -->
+  {empty_hint}
 </svg>
 """
+
+
+def build_kernel_fetch_svg(data: dict, state: dict, mode: str) -> str:
+    t = THEMES[mode]
+    gen = int(state.get("generation", 1))
+    topo = str(state.get("topology", "ORBITAL")).upper()
+    imprints_cnt = len(state.get("imprints") or [])
+
+    # Borderless native-stealth neofetch readout lines
+    rows = [
+        ("role", "AI Systems Engineer · Cognitive Systems Architect", t["ink"]),
+        ("flagship", f"Esme (MIT open-core · {data['spec_count']} YAML specs · {data['doc_count']} docs)", t["accent"]),
+        ("memory", "Local-first .mind+zip · 160–290 ms recall · zero cloud", t["ink_dim"]),
+        ("proof", "Ed25519 signed store · Prueba 0 benchmark gate", t["ink_dim"]),
+        ("codebase", f"{data['ts_mb']} MB TypeScript · {data['total_public_commits']}+ public commits", t["accent2"]),
+        ("pulse 12m", f"{data['total_contribs']:,} signals · peak burst {data['peak_week']}/wk", t["ink_dim"]),
+        ("mind state", f"GEN #{gen:03d} · topology {topo} · {imprints_cnt} visitor imprints", t["accent"]),
+        ("web lab", "https://shiuglen.github.io  (WebGL2 + ECDSA P-256)", t["accent2"]),
+        ("agents", "llms.txt · agent.json  (machine-readable endpoints)", t["muted"]),
+    ]
+
+    info_lines: list[str] = []
+    start_y = 58
+    for idx, (k, v, val_col) in enumerate(rows):
+        y = start_y + idx * 17
+        info_lines.append(
+            f'<text x="252" y="{y}" class="mono" font-size="11.5" font-weight="700" fill="{t["accent"]}">{html.escape(k.ljust(11))}</text>'
+            f'<text x="344" y="{y}" class="mono" font-size="11.5" fill="{t["muted"]}">::</text>'
+            f'<text x="366" y="{y}" class="mono" font-size="11.5" fill="{val_col}">{html.escape(v)}</text>'
+        )
+
+    # 52-week borderless luminous micro-equalizer bars along bottom (y=214..242)
+    weekly = data["weekly_totals"]
+    max_w = max(max(weekly, default=1), 1)
+    eq_bars: list[str] = []
+    bar_x0 = 16.0
+    bar_span = 868.0
+    pitch = bar_span / max(len(weekly), 1)
+    bar_w = max(4.0, pitch * 0.56)
+    base_y = 240.0
+    max_h = 26.0
+    for i, val in enumerate(weekly):
+        h = 2.5 if val == 0 else max(5.0, (val / max_w) * max_h)
+        fill = t["bar_dim"] if val == 0 else (t["bar_hi"] if val >= max_w * 0.4 else t["bar_mid"])
+        bx = bar_x0 + i * pitch
+        eq_bars.append(
+            f'<rect x="{bx:.1f}" y="{base_y - h:.1f}" width="{bar_w:.1f}" height="{h:.1f}" rx="1" fill="{fill}"/>'
+        )
+
+    # Geometric ASCII/vector emblem on left (x=16..226, ZERO outer card border)
+    swatches = "".join(
+        f'<rect x="{56 + i * 24}" y="182" width="18" height="7" rx="1" fill="{col}" stroke="{t["faint"]}" stroke-width="0.6"/>'
+        for i, col in enumerate(t["swatches"])
+    )
+
+    synced_esc = html.escape(data["synced_utc"])
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" width="900" height="250" role="img" aria-label="Stealth Kernel Telemetry for @Shiuglen">
+  <style>
+    .mono {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }}
+    @keyframes blink {{
+      0%, 49% {{ opacity: 1; }}
+      50%, 100% {{ opacity: 0; }}
+    }}
+    .cursor {{
+      animation: blink 1.1s steps(1, end) infinite;
+    }}
+  </style>
+
+  <!-- Seamless GitHub native background — ZERO borders -->
+  <rect x="0" y="0" width="900" height="250" fill="{t['bg']}"/>
+
+  <!-- Left: Minimalist Geometric Sovereign Emblem -->
+  <g>
+    <polygon points="116,28 182,94 116,160 50,94" fill="none" stroke="{t['accent']}" stroke-width="1.3"/>
+    <polygon points="116,46 164,94 116,142 68,94" fill="none" stroke="{t['faint']}" stroke-width="1"/>
+    <line x1="116" y1="18" x2="116" y2="34" stroke="{t['accent']}" stroke-width="1"/>
+    <line x1="116" y1="154" x2="116" y2="170" stroke="{t['accent']}" stroke-width="1"/>
+    <line x1="40" y1="94" x2="56" y2="94" stroke="{t['accent2']}" stroke-width="1"/>
+    <line x1="176" y1="94" x2="192" y2="94" stroke="{t['accent2']}" stroke-width="1"/>
+    <text x="116" y="92" text-anchor="middle" class="mono" font-size="17" font-weight="700" letter-spacing="2" fill="{t['ink']}">S//01</text>
+    <text x="116" y="109" text-anchor="middle" class="mono" font-size="9" letter-spacing="1.6" fill="{t['accent']}">SHIUGLEN</text>
+    {swatches}
+  </g>
+
+  <!-- Right: Native-Stealth Terminal Readout -->
+  <g>
+    <text x="252" y="28" class="mono" font-size="13" font-weight="700" fill="{t['ink']}">shiu</text>
+    <text x="285" y="28" class="mono" font-size="13" fill="{t['muted']}">@</text>
+    <text x="295" y="28" class="mono" font-size="13" font-weight="700" fill="{t['accent']}">sovereign-kernel</text>
+    <rect x="430" y="17" width="7" height="13" fill="{t['accent']}" class="cursor"/>
+    <text x="884" y="28" text-anchor="end" class="mono" font-size="9.5" letter-spacing="1" fill="{t['muted']}">SYNCED {synced_esc}</text>
+    <line x1="252" y1="38" x2="884" y2="38" stroke="{t['faint']}" stroke-width="1"/>
+    {"".join(info_lines)}
+  </g>
+
+  <!-- Bottom: Borderless 52-Week Micro-Equalizer -->
+  <g>
+    {"".join(eq_bars)}
+  </g>
+</svg>
+"""
+
+
+def update_readme_mind_log(state: dict) -> None:
+    if not README_PATH.exists():
+        return
+    content = README_PATH.read_text(encoding="utf-8")
+    pattern = re.compile(r"<!-- MIND_LOG_START -->.*?<!-- MIND_LOG_END -->", re.DOTALL)
+    if not pattern.search(content):
+        return
+
+    imprints = list(state.get("imprints") or [])
+    if not imprints:
+        block = (
+            "<!-- MIND_LOG_START -->\n"
+            "<sub>No external synapses imprinted yet — click **Imprint a Synapse** above to leave the first cryptographic node on this profile.</sub>\n"
+            "<!-- MIND_LOG_END -->"
+        )
+    else:
+        rows = [
+            "| Gen | Synapse | Imprinted By | SHA-256 Receipt | Timestamp |",
+            "| :--- | :--- | :--- | :--- | :--- |",
+        ]
+        for imp in reversed(imprints[-6:]):
+            g = int(imp.get("generation", 1))
+            c = imp.get("concept", "")
+            a = imp.get("author", "")
+            h = imp.get("hash", "")
+            u = imp.get("utc", "")
+            rows.append(f"| `#{g:03d}` | **`{c}`** | [@{a}](https://github.com/{a}) | `{h}` | `{u}` |")
+        block = "<!-- MIND_LOG_START -->\n" + "\n".join(rows) + "\n<!-- MIND_LOG_END -->"
+
+    updated = pattern.sub(block, content, count=1)
+    if updated != content:
+        README_PATH.write_text(updated, encoding="utf-8")
+        print("Updated README.md live synaptic log")
 
 
 def main() -> int:
@@ -659,27 +559,25 @@ def main() -> int:
         print("ERROR: GH_TOKEN or GITHUB_TOKEN is required.", file=sys.stderr)
         return 1
 
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     data = fetch_telemetry(token)
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
-    builders = {
-        "monolith": build_monolith_svg,
-        "matrix-telemetry": build_matrix_telemetry_svg,
-        "topology-strip": build_topology_strip_svg,
-    }
+    for mode in ("dark", "light"):
+        for prefix, svg in (
+            ("mind-constellation", build_constellation_svg(state, mode)),
+            ("kernel-fetch", build_kernel_fetch_svg(data, state, mode)),
+        ):
+            out = ASSETS_DIR / f"{prefix}-{mode}.svg"
+            tmp = ASSETS_DIR / f".{prefix}-{mode}.svg.tmp"
+            tmp.write_text(svg, encoding="utf-8")
+            tmp.replace(out)
+            print(f"Wrote {out}")
 
-    for prefix, fn in builders.items():
-        for mode in ("dark", "light"):
-            svg = fn(data, mode)
-            out_path = ASSETS_DIR / f"{prefix}-{mode}.svg"
-            tmp_path = ASSETS_DIR / f".{prefix}-{mode}.svg.tmp"
-            tmp_path.write_text(svg, encoding="utf-8")
-            tmp_path.replace(out_path)
-            print(f"Wrote {out_path}")
-
+    update_readme_mind_log(state)
     print(
-        f"Sovereign vector assets synced: {data['total_contribs']} contribs, "
-        f"{data['esme_commits']}+ esme commits, {data['spec_count']} specs, {data['ts_mb']} MB TS."
+        f"Living Mind synced: GEN #{state.get('generation', 1):03d} ({state.get('topology')}), "
+        f"{len(state.get('imprints') or [])} visitor imprints, {data['total_contribs']} contribs."
     )
     return 0
 
