@@ -1,4 +1,4 @@
-name: Refresh Live Telemetry
+name: Refresh Sovereign Telemetry & Procedural Vectors
 
 on:
   schedule:
@@ -8,7 +8,7 @@ on:
     branches:
       - main
     paths:
-      - "scripts/generate_telemetry.py"
+      - "scripts/generate_sovereign_art.py"
 
 permissions:
   contents: write
@@ -29,19 +29,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate live engineering telemetry SVGs
+      - name: Generate procedural vectors and live hardware LED telemetry
         env:
           GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
-        run: python3 scripts/generate_telemetry.py
+        run: python3 scripts/generate_sovereign_art.py
 
-      - name: Commit and push updated telemetry SVGs
+      - name: Commit and push updated vector assets
         run: |
-          if git diff --quiet assets/telemetry-dark.svg assets/telemetry-light.svg; then
+          if git diff --quiet assets/; then
             echo "No telemetry changes detected."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/telemetry-dark.svg assets/telemetry-light.svg
-          git commit -m "chore(telemetry): refresh live engineering pulse"
+          git add assets/*.svg
+          git commit -m "chore(telemetry): refresh sovereign vector telemetry"
           git push

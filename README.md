@@ -1,70 +1,63 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-    <img alt="Jin Sakai (@Shiuglen) — AI Systems Engineer · Sovereign Cognitive Architecture" src="./assets/hero-dark.svg" width="100%" />
-  </picture>
+  <a href="https://shiuglen.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./assets/monolith-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./assets/monolith-light.svg" />
+      <img alt="Jin Sakai (@Shiuglen) — AI Systems Engineer · Sovereign Kernel" src="./assets/monolith-dark.svg" width="100%" />
+    </picture>
+  </a>
 </div>
 
-<br />
-
-> **Thesis:** Intelligence rented from someone else's cloud, with no persistent memory and no independent verification, is a toy. I build the opposite — local-first cognitive runtimes, multi-agent harnesses, cryptographically signed ecosystems, and interfaces engineered without ceilings.
-
-<br />
-
-### Flagship Systems
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://github.com/Shiuglen/esme-platform"><strong><code>esme-platform</code></strong></a>
-      <sub>&nbsp;·&nbsp;MIT Open Core</sub>
-      <br /><br />
-      The open-core runtime and specification layer of <strong>Esme</strong> — a sovereign local mind. Portable <code>.mind</code> memory (160–290 ms local recall), deny-all extension host, Ed25519-signed catalog &amp; formal boundary contracts.
-      <br /><br />
-      <sub><code>TypeScript</code> · <code>Local Memory</code> · <code>Ed25519</code> · <code>Extension Host</code></sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://github.com/Shiuglen/plagatox-ui"><strong><code>plagatox-ui</code></strong></a>
-      <sub>&nbsp;·&nbsp;Design System</sub>
-      <br /><br />
-      Measured dark-mode design system engineered with three product palettes — built, contrasted, and verified as an antidote to generic SaaS template slop.
-      <br /><br />
-      <sub><code>Dark Architecture</code> · <code>Tokens</code> · <code>Measured Craft</code></sub>
-    </td>
-  </tr>
-</table>
-
-<sub>**Current Focus:** Multi-Agent Harnesses · Local Persistent Memory · Verification Gates · Cryptographic Tooling · Uncompromising Interfaces</sub>
+<p align="center">
+  <a href="https://shiuglen.github.io"><strong>Interactive WebGL2 Lab</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Shiuglen/esme-platform"><strong>esme-platform (MIT)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Shiuglen/plagatox-ui"><strong>plagatox-ui</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./llms.txt"><code>llms.txt</code></a>
+  &nbsp;·&nbsp;
+  <a href="./agent.json"><code>agent.json</code></a>
+</p>
 
 <br />
-
-### Live Engineering Pulse
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/telemetry-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/telemetry-light.svg" />
-    <img alt="Live Engineering Telemetry for @Shiuglen" src="./assets/telemetry-dark.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/matrix-telemetry-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/matrix-telemetry-light.svg" />
+    <img alt="Live 52x7 Hardware LED Telemetry Matrix & Architecture Spectrum for @Shiuglen" src="./assets/matrix-telemetry-dark.svg" width="100%" />
   </picture>
 </div>
 
 <br />
 
-### Engineering Axioms
-
-```text
-01 // MEASURED OR REJECTED     If a change doesn't beat the benchmark, it doesn't ship.
-02 // LOCAL-FIRST SOVEREIGNTY  Memory belongs on the user's machine, not rented clouds.
-03 // CRAFT WITHOUT CEILINGS   No wrappers, no template slop, no borrowed limits.
-```
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/topology-strip-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/topology-strip-light.svg" />
+    <img alt="Sovereign Cognitive Execution Topology" src="./assets/topology-strip-dark.svg" width="100%" />
+  </picture>
+</div>
 
 <br />
 
-### Machine-Readable Interface
+### Verification Pointers (Public Contracts &amp; Live Proof)
 
-<sub>Evaluating this profile with an AI agent? Feed it the structured dossier directly (<a href="./llms.txt"><code>llms.txt</code></a>):</sub>
+| Subsystem | Artifact | What It Proves |
+| :--- | :--- | :--- |
+| **Interactive Lab** | [**`shiuglen.github.io`**](https://shiuglen.github.io) | Raw WebGL2 GLSL field, live 26-spec inspector, 60fps LED wall &amp; client-side ECDSA P-256 verification gate |
+| **Process Boundary** | [`cerebro-frontera.spec.yaml`](https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml) | Hard isolation contract between Python cognitive engine and TypeScript runtime |
+| **Local Memory** | [`mind-format.spec.yaml`](https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml) | Canonical portable `.mind+zip` memory format with Ed25519 `cognition.sig` |
+| **Benchmark Gate** | [`PRUEBA-0.md`](https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md) | Empirical exam gating every cognitive architecture change |
+| **Signed Store** | [`TIENDA.md`](https://github.com/Shiuglen/esme-platform/blob/main/docs/TIENDA.md) | Ed25519-signed registry and deny-all extension host governance |
+| **Visual Craft** | [`plagatox-ui`](https://github.com/Shiuglen/plagatox-ui) | Measured dark design tokens verified against generic SaaS template slop |
+
+<br />
+
+### Machine-Readable Agent Interface
 
 ```bash
 curl -sL https://raw.githubusercontent.com/Shiuglen/Shiuglen/main/llms.txt
+curl -sL https://raw.githubusercontent.com/Shiuglen/Shiuglen/main/agent.json
 ```

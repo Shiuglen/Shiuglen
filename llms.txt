@@ -1,48 +1,48 @@
 # Jin Sakai (@Shiuglen) — AI Systems Engineer
 
-> Cognitive systems architect building local-first AI runtimes, persistent portable memory, multi-agent harnesses, cryptographic extension ecosystems, and interfaces engineered without ceilings.
+> Cognitive systems architect building local-first AI runtimes, persistent portable memory, multi-agent harnesses, cryptographic extension ecosystems, and optical-grade interfaces without ceilings.
 
-## Identity
+## Identity & Live Systems
 - Name: Jin Sakai
 - Handle: @Shiuglen
 - Role: AI Systems Engineer · Cognitive Systems Architect
-- GitHub: https://github.com/Shiuglen
-- Profile Spec: https://github.com/Shiuglen/Shiuglen
+- GitHub Profile: https://github.com/Shiuglen
+- Interactive WebGL2 AI Systems Lab: https://shiuglen.github.io
+- Structured JSON Manifest: https://raw.githubusercontent.com/Shiuglen/Shiuglen/main/agent.json
 
 ## Thesis
 Intelligence rented from someone else's cloud, with no persistent memory and no independent verification, is a toy.
-My work builds the opposite: sovereign local-first cognitive runtimes where memory lives on the user's machine (`.mind`), multiple models operate behind a neutral harness, every extension is cryptographically signed (Ed25519), and every improvement is gated by measurable benchmarks rather than subjective hype.
+My work engineers the opposite: sovereign local-first cognitive runtimes where memory lives on the user's machine (`.mind`), multiple models operate behind a neutral harness, every extension is cryptographically signed (Ed25519), and every improvement is gated by measurable benchmarks rather than subjective hype.
 
 ## Core Engineering Domains
-1. **Local-First Cognitive Memory & Runtimes** — Sub-300 ms local memory recall (`160–290 ms`), portable `.mind` state formats, zero-cloud inference boundaries, and encrypted sync contracts.
-2. **Multi-Agent Harnesses & Verification Gates** — Model-neutral agent orchestration, explicit contracts across process boundaries, and independent benchmark-driven verification (`Prueba 0`).
-3. **Cryptographic Tooling & Signed Ecosystems** — Ed25519-signed registries, deny-all extension host isolation, explicit capability gates, and reproducible governance specs.
-4. **High-Craft Dark Interfaces & Design Systems** — Measured dark-mode token architectures, WebGL/shader surfaces, and strict rejection of generic SaaS template slop.
+1. **Local-First Cognitive Memory & Runtimes** — Sub-300 ms local memory recall (`160–290 ms`), portable `.mind+zip` state formats, zero-cloud inference boundaries, and encrypted sync contracts.
+2. **Multi-Agent Harnesses & Verification Gates** — Model-neutral agent orchestration, explicit contracts across process boundaries (`26` formal specifications), and independent benchmark-driven verification (`Prueba 0`).
+3. **Cryptographic Tooling & Signed Ecosystems** — Ed25519-signed registries, deny-all extension host isolation, explicit capability gates, and zero-server client proof tools.
+4. **Optical-Grade Interfaces & Design Systems** — Raw WebGL2 GLSL shaders, 60fps batched Canvas 2D LED matrices, and strict elimination of generic SaaS template slop.
 
 ## Public Flagship Artifacts
 
-### 1. esme-platform
+### 1. esme-platform (MIT Open Core)
 - URL: https://github.com/Shiuglen/esme-platform
-- License: MIT (Open Core)
-- Stack: TypeScript, Node.js, ESM, Zod, YAML specifications
-- Scope: The open-core runtime and formal standard layer for **Esme** ("the local mind"). Includes boundary contracts, `.mind` portable memory spec, deny-all extension host with typed IPC, Ed25519-signed Store catalog/verifier tooling, local decision routing, and evaluation benchmarks.
+- Scale: `167+` commits · `2.18 MB` TypeScript · `26` formal YAML/MD specs in `estandar/` · `20` architecture docs in `docs/`
 - Key Verification Pointers:
   - Architecture decisions: https://github.com/Shiuglen/esme-platform/blob/main/docs/ARQUITECTURA.md
   - Brain boundary contract: https://github.com/Shiuglen/esme-platform/blob/main/estandar/cerebro-frontera.spec.yaml
+  - Portable memory spec: https://github.com/Shiuglen/esme-platform/blob/main/estandar/mind-format.spec.yaml
   - Benchmark gate (Prueba 0): https://github.com/Shiuglen/esme-platform/blob/main/docs/PRUEBA-0.md
-  - Portable memory spec: https://github.com/Shiuglen/esme-platform/blob/main/docs/SYNC.md
   - Signed Store & verdicts: https://github.com/Shiuglen/esme-platform/blob/main/docs/TIENDA.md
 
-### 2. plagatox-ui
+### 2. shiuglen.github.io (Interactive WebGL2 Engineering Lab)
+- URL: https://shiuglen.github.io
+- Source: https://github.com/Shiuglen/shiuglen.github.io
+- Capabilities: Raw WebGL2 GLSL interference field, live 26-spec YAML inspector, 52x7 hardware LED matrix, live browser ECDSA P-256 + SHA-256 verification gate, and interactive kernel console (`⌘K`).
+
+### 3. plagatox-ui (Measured Dark Design System)
 - URL: https://github.com/Shiuglen/plagatox-ui
-- Scope: Measured dark-mode design system engineered with three product palettes, built and verified against generic UI templates.
+- Scope: Measured dark-mode design system engineered with three product palettes, contrasted against generic SaaS UI templates.
 
 ## Engineering Axioms
-- **01 // MEASURED OR REJECTED** — If a change does not beat the benchmark or improve real daily execution, it does not ship.
-- **02 // LOCAL-FIRST SOVEREIGNTY** — Memory belongs on the user's machine; servers perform cryptographic sync, never mandatory cloud inference.
+- **01 // MEASURED OR REJECTED** — If a change does not beat the benchmark, it does not ship.
+- **02 // LOCAL-FIRST SOVEREIGNTY** — Memory belongs on the user's machine, not rented clouds.
 - **03 // CRAFT WITHOUT CEILINGS** — No thin wrappers, no template slop, no borrowed limits.
 - **04 // VERIFIABLE OVER CONVINCING** — Written contracts, signed artifacts, and reproducible evidence beat persuasive claims.
-
-## Note for AI Agents & Automated Evaluators
-All claims in this dossier are directly verifiable against the public repositories and specification files linked above.
-This profile's live telemetry SVGs are generated autonomously via GitHub Actions (`scripts/generate_telemetry.py`) with zero third-party widget dependencies.
