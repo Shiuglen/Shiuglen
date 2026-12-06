@@ -41,7 +41,9 @@
 <div align="center">
 
 <!-- MIND_LOG_START -->
-<sub>No external synapses imprinted yet — click **Imprint a Synapse** above to leave the first cryptographic node on this profile.</sub>
+| Gen | Synapse | Imprinted By | SHA-256 Receipt | Timestamp |
+| :--- | :--- | :--- | :--- | :--- |
+| `#002` | **`SOVEREIGN-AI`** | [@Shiuglen](https://github.com/Shiuglen) | `c5b1b46a08af` | `2026-12-06 16:45 UTC` |
 <!-- MIND_LOG_END -->
 
 </div>
